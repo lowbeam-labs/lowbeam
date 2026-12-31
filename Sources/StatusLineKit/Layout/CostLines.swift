@@ -1,0 +1,129 @@
+// MARK: - What does it cost
+
+extension StatusLayout {
+    var cost: LineLayout {
+        guard let cost = input.cost else { return LineLayout() }
+        var totals = [(Segment.Kind.today, spending.today, "today"), (.month, spending.month, monthName)]
+            .compactMap { kind, dollars, period in
+                dollars.map {
+                    Segment(kind, after: ", ", [Run(Reading.dollars($0), .primary), Run(" \(period)", .quiet)])
+                }
+            }
+        // Whoever reads them has to know that they are not about this session alone.
+        if !totals.isEmpty {
+            totals[0].separator = " / "
+            totals[0].runs.insert(Run("all sessions: ", .quiet), at: 0)
+        }
+        let amount = Segment(atLeast + [Run(Reading.dollars(cost), .primary)])
+        return LineLayout(
+            left: [Segment.label("💰", "Cost"), amount] + period(besides: totals.first?.kind) + totals,
+            right: consumption(of: ("This session", "Session"), activity?.tokensPerMinute, activity?.dollarsPerHour),
+            details: [.owner, .month], dropOrder: [.today, .ownerAlone])
+    }
+
+    /// Whose the cost is, and since when it counts if that is not since the session has begun. Then the first can
+    /// leave, and it is back when the totals have left, too.
+    private func period(besides total: Segment.Kind?) -> [Segment] {
+        let owner = [Run(" this session", .quiet)]
+        guard let start = counted.start else { return [Segment(owner)] }
+        let alone = total.map { Segment(.ownerAlone, owner).instead(of: $0) }
+        return [Segment(.owner, owner), alone, Segment([Run(" " + since(start), .quiet)])].compactMap(\.self)
+    }
+
+    private var monthName: String {
+        switch spending.monthBegins {
+        case .month: "this month"
+        case .day(let day): "since \(day.name)"
+        case .moment(let time): since(time)
+        }
+    }
+
+    /// Whose consumption it is comes first, because two lines below each other say it. In a narrow window it is said in
+    /// fewer words.
+    private func consumption(of owner: (long: String, short: String), _ tokens: Int?, _ dollars: Double?) -> [Segment] {
+        guard let tokens else { return [] }
+        let rate = { (owner: String, unit: String) in
+            [
+                Run.icon("⚡", .label), Run("\(owner): ", .label), Run(Reading.tokens(tokens), .primary),
+                Run(unit, .quiet),
+            ]
+        }
+        let cost = dollars.map {
+            Segment(after: ", ", [Run(Reading.dollars($0), .primary), Run(" an hour", .quiet)])
+        }
+        return [
+            Segment(.tokens, rate(owner.long, " tokens/min")),
+            Segment(rate(owner.short, "/min")).instead(of: .tokens), cost,
+        ].compactMap(\.self)
+    }
+}
+
+// MARK: - What is going on elsewhere, and what was used here
+
+extension StatusLayout {
+    /// What all sessions on this Mac do together.
+    var everywhere: LineLayout {
+        guard let all = activity?.everywhere else { return LineLayout() }
+        let label = Segment.label("🌐", "All sessions")
+        guard all.sessions > 1 else {
+            return LineLayout(left: [label, Segment([Run("only this one is open", .quiet)])])
+        }
+        var left = [
+            label, Segment([Run("\(all.sessions)", .primary), Run(" open", .quiet)]),
+            Segment(.working, after: ", ", [Run("\(all.working) at work", .quiet)]),
+        ]
+        if all.agentsRunning > 0 {
+            let agents = " agent\(all.agentsRunning == 1 ? "" : "s") running"
+            left.append(Segment(after: ", ", [Run("\(all.agentsRunning)", .primary), Run(agents, .quiet)]))
+        }
+        return LineLayout(
+            left: left, right: consumption(of: ("All sessions", "All"), all.tokensPerMinute, all.dollarsPerHour),
+            details: [.working])
+    }
+
+    /// The skills and tools that Claude has used itself.
+    var used: LineLayout {
+        guard let activity else { return LineLayout() }
+        var left = [Segment.label("🧰", "Skills used")]
+        guard activity.isSaved else { return LineLayout(left: left + [Self.unknown]) }
+        guard let totals = activity.totals else {
+            // A long conversation is counted in the background when it is seen for the first time.
+            return LineLayout(left: left + [Segment([Run("counting…", .quiet)])])
+        }
+        if totals.skills.isEmpty {
+            left.append(Segment([Run("none yet", .quiet)]))
+        } else {
+            // The most used ones say what the session is about.
+            let names = totals.skills.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map(\.key)
+            left.append(Segment([Run(names.prefix(5).joined(separator: ", "), .primary, .sentence)]))
+            if names.count > 5 { left.append(Segment([Run(" and \(names.count - 5) more", .quiet)])) }
+        }
+        return LineLayout(
+            left: left, right: tools(in: totals, activity), rightDetails: [.lookups, .withoutAgents, .period, .edits])
+    }
+
+    private func tools(in totals: ConversationTotals, _ activity: Activity) -> [Segment] {
+        let uses = { (kind: Segment.Kind?, tools: [String], name: String) -> [Segment] in
+            let count = tools.reduce(0) { $0 + (totals.tools[$1] ?? 0) }
+            let noun = " \(name)\(count == 1 ? "" : "s")"
+            return count == 0
+                ? [] : [Segment(kind, after: ", ", [Run(Reading.count(count), .primary), Run(noun, .quiet)])]
+        }
+        var segments =
+            uses(nil, ["Bash", "PowerShell"], "command")
+            + uses(.edits, ["Edit", "MultiEdit", "NotebookEdit", "Write"], "edit")
+            + uses(.lookups, ["WebSearch", "WebFetch"], "web lookup")
+        guard !segments.isEmpty else { return [Segment([.icon("🔧"), Run("no commands yet", .quiet)])] }
+        // The first one stays, whatever it is.
+        segments[0].runs.insert(.icon("🔧"), at: 0)
+        segments[0].kind = nil
+        // All of the conversation counts here. That has to be said when the other numbers only go back to a restart.
+        let start = counted.start == nil ? nil : activity.began
+        let period = start.map(since) ?? "in this session"
+        segments.append(Segment(start == nil ? .period : nil, [Run(" " + period, .quiet)]))
+        if activity.agentsRunning + activity.agentsDone + activity.agentsFailed > 0 {
+            segments.append(Segment(.withoutAgents, after: ", ", [Run("without agents", .quiet)]))
+        }
+        return segments
+    }
+}

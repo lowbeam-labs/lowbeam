@@ -1,0 +1,26 @@
+name: Something is wrong
+description: Lowbeam shows something wrong, or nothing at all
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Everybody can read this. Leave out what is private: a picture of the status line can show names, costs and what
+        you work on. A weakness in security goes [another way](../security/policy).
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you see, and what should be there?
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: What this prints in Terminal
+      placeholder: ~/.claude/bin/lowbeam --version; claude --version; sw_vers -productVersion; uname -m
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Which terminal, and how do you pay for Claude (a plan, or the API)?

@@ -1,0 +1,125 @@
+60 columns, no color
+📁 ␛]8;;https://github.com/example/weather-app␇weather-app␛]8;;␇  🌿 main – 5 staged, 8 unstaged
+🔀 PR #142      waiting for review, +1,204 −310 lines
+💬 Rain cards – Run the unit tests (1m 12s)
+🏁 Done by      8:45 AM (in 45m) – 7 of 12 screens done
+📊 Context      [█████████░] 96% – compact now
+⏳ 5-hour limit [████░░░░░░] 48% – on track for 84%
+⏳ Weekly limit [████░░░░░░] 41% – on track for 72%
+💰 Cost         $12.85 this session
+🌐 All sessions 3 open, 2 at work, 24 agents running
+🧰 Skills used  swiftui, code-review, swift-testing…
+💡 Build next   offline mode, so that saved places and…
+🚀 AI upgrade   ␛]8;;https://github.com/anthropics/claude-code/releases␇/doctor prompt-audit now checks saved…␛]8;;␇
+
+60 columns, dark
+␛[1;38;2;232;230;227m📁 ␛]8;;https://github.com/example/weather-app␇weather-app␛]8;;␇  ␛[22;38;2;177;151;252m🌿 main␛[22;38;2;142;142;142m – ␛[22;38;2;168;230;60m5 staged␛[22;38;2;142;142;142m, ␛[22;38;2;255;240;102m8 unstaged␛[0m
+␛[1;38;2;232;230;227m🔀 PR #142      ␛[22;38;2;255;240;102mwaiting for review␛[22;38;2;142;142;142m, ␛[22;38;2;168;230;60m+1,204 ␛[22;38;2;255;143;128m−310␛[22;38;2;142;142;142m lines␛[0m
+␛[22;38;2;232;230;227m💬 Rain cards␛[22;38;2;142;142;142m – ␛[22;38;2;127;227;220mRun the unit tests ␛[22;38;2;142;142;142m(1m 12s)␛[0m
+␛[1;38;2;232;230;227m🏁 Done by      ␛[22;38;2;168;230;60m8:45 AM (in 45m)␛[22;38;2;142;142;142m – 7 of 12 screens done␛[0m
+␛[1;38;2;232;230;227m📊 Context      ␛[22;38;2;232;230;227m[␛[22;38;2;255;143;128m█████████␛[22;38;2;142;142;142m░␛[22;38;2;232;230;227m] ␛[22;38;2;255;143;128m96%␛[22;38;2;142;142;142m – ␛[22;38;2;255;143;128mcompact now␛[0m
+␛[1;38;2;232;230;227m⏳ 5-hour limit ␛[22;38;2;232;230;227m[␛[22;38;2;31;191;138m████␛[22;38;2;142;142;142m░░░░░░␛[22;38;2;232;230;227m] ␛[22;38;2;31;191;138m48%␛[22;38;2;142;142;142m – ␛[22;38;2;31;191;138mon track for 84%␛[0m
+␛[1;38;2;232;230;227m⏳ Weekly limit ␛[22;38;2;232;230;227m[␛[22;38;2;31;191;138m████␛[22;38;2;142;142;142m░░░░░░␛[22;38;2;232;230;227m] ␛[22;38;2;31;191;138m41%␛[22;38;2;142;142;142m – ␛[22;38;2;31;191;138mon track for 72%␛[0m
+␛[1;38;2;232;230;227m💰 Cost         ␛[22;38;2;232;230;227m$12.85␛[22;38;2;142;142;142m this session␛[0m
+␛[1;38;2;232;230;227m🌐 All sessions ␛[22;38;2;232;230;227m3␛[22;38;2;142;142;142m open, 2 at work, ␛[22;38;2;232;230;227m24␛[22;38;2;142;142;142m agents running␛[0m
+␛[1;38;2;232;230;227m🧰 Skills used  ␛[22;38;2;232;230;227mswiftui, code-review, swift-testing…␛[0m
+␛[1;38;2;232;230;227m💡 Build next   ␛[22;38;2;232;230;227moffline mode, so that saved places and…␛[0m
+␛[1;38;2;232;230;227m🚀 AI upgrade   ␛]8;;https://github.com/anthropics/claude-code/releases␇␛[22;38;2;232;230;227m/doctor prompt-audit now checks saved…␛]8;;␇␛[0m
+
+60 columns, light
+␛[1;38;2;36;41;47m📁 ␛]8;;https://github.com/example/weather-app␇weather-app␛]8;;␇  ␛[22;38;2;107;63;212m🌿 main␛[22;38;2;106;106;106m – ␛[22;38;2;88;125;0m5 staged␛[22;38;2;106;106;106m, ␛[22;38;2;135;106;0m8 unstaged␛[0m
+␛[1;38;2;36;41;47m🔀 PR #142      ␛[22;38;2;135;106;0mwaiting for review␛[22;38;2;106;106;106m, ␛[22;38;2;88;125;0m+1,204 ␛[22;38;2;207;53;39m−310␛[22;38;2;106;106;106m lines␛[0m
+␛[22;38;2;36;41;47m💬 Rain cards␛[22;38;2;106;106;106m – ␛[22;38;2;0;113;107mRun the unit tests ␛[22;38;2;106;106;106m(1m 12s)␛[0m
+␛[1;38;2;36;41;47m🏁 Done by      ␛[22;38;2;88;125;0m8:45 AM (in 45m)␛[22;38;2;106;106;106m – 7 of 12 screens done␛[0m
+␛[1;38;2;36;41;47m📊 Context      ␛[22;38;2;36;41;47m[␛[22;38;2;207;53;39m█████████␛[22;38;2;106;106;106m░␛[22;38;2;36;41;47m] ␛[22;38;2;207;53;39m96%␛[22;38;2;106;106;106m – ␛[22;38;2;207;53;39mcompact now␛[0m
+␛[1;38;2;36;41;47m⏳ 5-hour limit ␛[22;38;2;36;41;47m[␛[22;38;2;0;92;50m████␛[22;38;2;106;106;106m░░░░░░␛[22;38;2;36;41;47m] ␛[22;38;2;0;92;50m48%␛[22;38;2;106;106;106m – ␛[22;38;2;0;92;50mon track for 84%␛[0m
+␛[1;38;2;36;41;47m⏳ Weekly limit ␛[22;38;2;36;41;47m[␛[22;38;2;0;92;50m████␛[22;38;2;106;106;106m░░░░░░␛[22;38;2;36;41;47m] ␛[22;38;2;0;92;50m41%␛[22;38;2;106;106;106m – ␛[22;38;2;0;92;50mon track for 72%␛[0m
+␛[1;38;2;36;41;47m💰 Cost         ␛[22;38;2;36;41;47m$12.85␛[22;38;2;106;106;106m this session␛[0m
+␛[1;38;2;36;41;47m🌐 All sessions ␛[22;38;2;36;41;47m3␛[22;38;2;106;106;106m open, 2 at work, ␛[22;38;2;36;41;47m24␛[22;38;2;106;106;106m agents running␛[0m
+␛[1;38;2;36;41;47m🧰 Skills used  ␛[22;38;2;36;41;47mswiftui, code-review, swift-testing…␛[0m
+␛[1;38;2;36;41;47m💡 Build next   ␛[22;38;2;36;41;47moffline mode, so that saved places and…␛[0m
+␛[1;38;2;36;41;47m🚀 AI upgrade   ␛]8;;https://github.com/anthropics/claude-code/releases␇␛[22;38;2;36;41;47m/doctor prompt-audit now checks saved…␛]8;;␇␛[0m
+
+80 columns, no color
+📁 ␛]8;;https://github.com/example/weather-app␇weather-app␛]8;;␇  🌿 main – 5 staged, 8 unstaged        🧠 Opus 5.6
+🔀 PR #142      waiting for review                    ✅ CI passing
+💬 Rain cards – Run the unit tests (1m 12s)           👥 3 agents running
+🏁 Done by      8:45 AM (in 45m) – 7 of 12 screens done, 9m each
+📊 Context      [█████████░] 96% – compact now, 37K of 967K left
+⏳ 5-hour limit [████░░░░░░] 48% – on track for 84%, resets in 2h 10m
+⏳ Weekly limit [████░░░░░░] 41% – on track for 72%, resets in 3d 1h
+💰 Cost         $12.85 this session / all sessions: $31.40 today
+🌐 All sessions 3 open, 24 agents running             ⚡ All: 18.6M/min
+🧰 Skills used  swiftui, code-review…                 🔧 412 commands
+💡 Build next   offline mode, so that saved places and their last forecast…
+🚀 AI upgrade   ␛]8;;https://github.com/anthropics/claude-code/releases␇/doctor prompt-audit now checks saved notes, so rules that…␛]8;;␇
+
+80 columns, dark
+␛[1;38;2;232;230;227m📁 ␛]8;;https://github.com/example/weather-app␇weather-app␛]8;;␇  ␛[22;38;2;177;151;252m🌿 main␛[22;38;2;142;142;142m – ␛[22;38;2;168;230;60m5 staged␛[22;38;2;142;142;142m, ␛[22;38;2;255;240;102m8 unstaged        ␛[22;38;2;127;227;220m🧠 Opus 5.6␛[0m
+␛[1;38;2;232;230;227m🔀 PR #142      ␛[22;38;2;255;240;102mwaiting for review                    ␛[22;38;2;232;230;227m✅ ␛[22;38;2;168;230;60mCI passing␛[0m
+␛[22;38;2;232;230;227m💬 Rain cards␛[22;38;2;142;142;142m – ␛[22;38;2;127;227;220mRun the unit tests ␛[22;38;2;142;142;142m(1m 12s)           ␛[22;38;2;232;230;227m👥 3␛[22;38;2;142;142;142m agents running␛[0m
+␛[1;38;2;232;230;227m🏁 Done by      ␛[22;38;2;168;230;60m8:45 AM (in 45m)␛[22;38;2;142;142;142m – 7 of 12 screens done, 9m each␛[0m
+␛[1;38;2;232;230;227m📊 Context      ␛[22;38;2;232;230;227m[␛[22;38;2;255;143;128m█████████␛[22;38;2;142;142;142m░␛[22;38;2;232;230;227m] ␛[22;38;2;255;143;128m96%␛[22;38;2;142;142;142m – ␛[22;38;2;255;143;128mcompact now␛[22;38;2;142;142;142m, ␛[22;38;2;232;230;227m37K␛[22;38;2;142;142;142m of 967K left␛[0m
+␛[1;38;2;232;230;227m⏳ 5-hour limit ␛[22;38;2;232;230;227m[␛[22;38;2;31;191;138m████␛[22;38;2;142;142;142m░░░░░░␛[22;38;2;232;230;227m] ␛[22;38;2;31;191;138m48%␛[22;38;2;142;142;142m – ␛[22;38;2;31;191;138mon track for 84%␛[22;38;2;142;142;142m, resets in 2h 10m␛[0m
+␛[1;38;2;232;230;227m⏳ Weekly limit ␛[22;38;2;232;230;227m[␛[22;38;2;31;191;138m████␛[22;38;2;142;142;142m░░░░░░␛[22;38;2;232;230;227m] ␛[22;38;2;31;191;138m41%␛[22;38;2;142;142;142m – ␛[22;38;2;31;191;138mon track for 72%␛[22;38;2;142;142;142m, resets in 3d 1h␛[0m
+␛[1;38;2;232;230;227m💰 Cost         ␛[22;38;2;232;230;227m$12.85␛[22;38;2;142;142;142m this session / all sessions: ␛[22;38;2;232;230;227m$31.40␛[22;38;2;142;142;142m today␛[0m
+␛[1;38;2;232;230;227m🌐 All sessions ␛[22;38;2;232;230;227m3␛[22;38;2;142;142;142m open, ␛[22;38;2;232;230;227m24␛[22;38;2;142;142;142m agents running             ␛[1;38;2;232;230;227m⚡ All: ␛[22;38;2;232;230;227m18.6M␛[22;38;2;142;142;142m/min␛[0m
+␛[1;38;2;232;230;227m🧰 Skills used  ␛[22;38;2;232;230;227mswiftui, code-review…                 🔧 412␛[22;38;2;142;142;142m commands␛[0m
+␛[1;38;2;232;230;227m💡 Build next   ␛[22;38;2;232;230;227moffline mode, so that saved places and their last forecast…␛[0m
+␛[1;38;2;232;230;227m🚀 AI upgrade   ␛]8;;https://github.com/anthropics/claude-code/releases␇␛[22;38;2;232;230;227m/doctor prompt-audit now checks saved notes, so rules that…␛]8;;␇␛[0m
+
+80 columns, light
+␛[1;38;2;36;41;47m📁 ␛]8;;https://github.com/example/weather-app␇weather-app␛]8;;␇  ␛[22;38;2;107;63;212m🌿 main␛[22;38;2;106;106;106m – ␛[22;38;2;88;125;0m5 staged␛[22;38;2;106;106;106m, ␛[22;38;2;135;106;0m8 unstaged        ␛[22;38;2;0;113;107m🧠 Opus 5.6␛[0m
+␛[1;38;2;36;41;47m🔀 PR #142      ␛[22;38;2;135;106;0mwaiting for review                    ␛[22;38;2;36;41;47m✅ ␛[22;38;2;88;125;0mCI passing␛[0m
+␛[22;38;2;36;41;47m💬 Rain cards␛[22;38;2;106;106;106m – ␛[22;38;2;0;113;107mRun the unit tests ␛[22;38;2;106;106;106m(1m 12s)           ␛[22;38;2;36;41;47m👥 3␛[22;38;2;106;106;106m agents running␛[0m
+␛[1;38;2;36;41;47m🏁 Done by      ␛[22;38;2;88;125;0m8:45 AM (in 45m)␛[22;38;2;106;106;106m – 7 of 12 screens done, 9m each␛[0m
+␛[1;38;2;36;41;47m📊 Context      ␛[22;38;2;36;41;47m[␛[22;38;2;207;53;39m█████████␛[22;38;2;106;106;106m░␛[22;38;2;36;41;47m] ␛[22;38;2;207;53;39m96%␛[22;38;2;106;106;106m – ␛[22;38;2;207;53;39mcompact now␛[22;38;2;106;106;106m, ␛[22;38;2;36;41;47m37K␛[22;38;2;106;106;106m of 967K left␛[0m
+␛[1;38;2;36;41;47m⏳ 5-hour limit ␛[22;38;2;36;41;47m[␛[22;38;2;0;92;50m████␛[22;38;2;106;106;106m░░░░░░␛[22;38;2;36;41;47m] ␛[22;38;2;0;92;50m48%␛[22;38;2;106;106;106m – ␛[22;38;2;0;92;50mon track for 84%␛[22;38;2;106;106;106m, resets in 2h 10m␛[0m
+␛[1;38;2;36;41;47m⏳ Weekly limit ␛[22;38;2;36;41;47m[␛[22;38;2;0;92;50m████␛[22;38;2;106;106;106m░░░░░░␛[22;38;2;36;41;47m] ␛[22;38;2;0;92;50m41%␛[22;38;2;106;106;106m – ␛[22;38;2;0;92;50mon track for 72%␛[22;38;2;106;106;106m, resets in 3d 1h␛[0m
+␛[1;38;2;36;41;47m💰 Cost         ␛[22;38;2;36;41;47m$12.85␛[22;38;2;106;106;106m this session / all sessions: ␛[22;38;2;36;41;47m$31.40␛[22;38;2;106;106;106m today␛[0m
+␛[1;38;2;36;41;47m🌐 All sessions ␛[22;38;2;36;41;47m3␛[22;38;2;106;106;106m open, ␛[22;38;2;36;41;47m24␛[22;38;2;106;106;106m agents running             ␛[1;38;2;36;41;47m⚡ All: ␛[22;38;2;36;41;47m18.6M␛[22;38;2;106;106;106m/min␛[0m
+␛[1;38;2;36;41;47m🧰 Skills used  ␛[22;38;2;36;41;47mswiftui, code-review…                 🔧 412␛[22;38;2;106;106;106m commands␛[0m
+␛[1;38;2;36;41;47m💡 Build next   ␛[22;38;2;36;41;47moffline mode, so that saved places and their last forecast…␛[0m
+␛[1;38;2;36;41;47m🚀 AI upgrade   ␛]8;;https://github.com/anthropics/claude-code/releases␇␛[22;38;2;36;41;47m/doctor prompt-audit now checks saved notes, so rules that…␛]8;;␇␛[0m
+
+140 columns, no color
+📁 ␛]8;;https://github.com/example/weather-app␇weather-app␛]8;;␇  🌿 main – 5 staged, 8 unstaged, +3 −1 files, +212 −48 lines, 2 not pushed       🧠 Opus 5.6 (high effort)
+🔀 PR #142      waiting for review, +1,204 −310 lines                                           ✅ CI passing
+💬 Rain cards – Run the unit tests (1m 12s)                                                     👥 3 agents running, longest 4m 12s
+🏁 Done by      8:45 AM (in 45m) – 7 of 12 screens done, 9m each                                🕐 47m in this session
+📊 Context      [█████████░] 96% – compact now, 37K of 967K left, compacted 7 times             💾 94% cache hits, $49.42 saved
+⏳ 5-hour limit [████░░░░░░] 48% – on track for 84%, resets in 2h 10m                           🟢 API ok, 14s per answer
+⏳ Weekly limit [████░░░░░░] 41% – on track for 72%, resets in 3d 1h                            🔄 limits updated 7:58 AM
+💰 Cost         $12.85 this session / all sessions: $31.40 today, $310.20 this month            ⚡ This session: 820K tokens/min
+🌐 All sessions 3 open, 2 at work, 24 agents running                                            ⚡ All sessions: 18.6M tokens/min
+🧰 Skills used  swiftui, code-review, swift-testing, simplify                                   🔧 412 commands, 38 edits
+💡 Build next   offline mode, so that saved places and their last forecast open without a connection
+🚀 AI upgrade   ␛]8;;https://github.com/anthropics/claude-code/releases␇/doctor prompt-audit now checks saved notes, so rules that make Claude write worse can be found␛]8;;␇ (new today)
+
+140 columns, dark
+␛[1;38;2;232;230;227m📁 ␛]8;;https://github.com/example/weather-app␇weather-app␛]8;;␇  ␛[22;38;2;177;151;252m🌿 main␛[22;38;2;142;142;142m – ␛[22;38;2;168;230;60m5 staged␛[22;38;2;142;142;142m, ␛[22;38;2;255;240;102m8 unstaged␛[22;38;2;142;142;142m, ␛[22;38;2;168;230;60m+3 ␛[22;38;2;255;143;128m−1␛[22;38;2;142;142;142m files, ␛[22;38;2;168;230;60m+212 ␛[22;38;2;255;143;128m−48␛[22;38;2;142;142;142m lines, ␛[22;38;2;168;230;60m2 not pushed       ␛[22;38;2;127;227;220m🧠 Opus 5.6 ␛[22;38;2;142;142;142m(high effort)␛[0m
+␛[1;38;2;232;230;227m🔀 PR #142      ␛[22;38;2;255;240;102mwaiting for review␛[22;38;2;142;142;142m, ␛[22;38;2;168;230;60m+1,204 ␛[22;38;2;255;143;128m−310␛[22;38;2;142;142;142m lines                                           ␛[22;38;2;232;230;227m✅ ␛[22;38;2;168;230;60mCI passing␛[0m
+␛[22;38;2;232;230;227m💬 Rain cards␛[22;38;2;142;142;142m – ␛[22;38;2;127;227;220mRun the unit tests ␛[22;38;2;142;142;142m(1m 12s)                                                     ␛[22;38;2;232;230;227m👥 3␛[22;38;2;142;142;142m agents running, longest 4m 12s␛[0m
+␛[1;38;2;232;230;227m🏁 Done by      ␛[22;38;2;168;230;60m8:45 AM (in 45m)␛[22;38;2;142;142;142m – 7 of 12 screens done, 9m each                                ␛[22;38;2;232;230;227m🕐 47m␛[22;38;2;142;142;142m in this session␛[0m
+␛[1;38;2;232;230;227m📊 Context      ␛[22;38;2;232;230;227m[␛[22;38;2;255;143;128m█████████␛[22;38;2;142;142;142m░␛[22;38;2;232;230;227m] ␛[22;38;2;255;143;128m96%␛[22;38;2;142;142;142m – ␛[22;38;2;255;143;128mcompact now␛[22;38;2;142;142;142m, ␛[22;38;2;232;230;227m37K␛[22;38;2;142;142;142m of 967K left, compacted 7 times             ␛[22;38;2;232;230;227m💾 94%␛[22;38;2;142;142;142m cache hits, ␛[22;38;2;232;230;227m$49.42␛[22;38;2;142;142;142m saved␛[0m
+␛[1;38;2;232;230;227m⏳ 5-hour limit ␛[22;38;2;232;230;227m[␛[22;38;2;31;191;138m████␛[22;38;2;142;142;142m░░░░░░␛[22;38;2;232;230;227m] ␛[22;38;2;31;191;138m48%␛[22;38;2;142;142;142m – ␛[22;38;2;31;191;138mon track for 84%␛[22;38;2;142;142;142m, resets in 2h 10m                           ␛[22;38;2;232;230;227m🟢 API ok␛[22;38;2;142;142;142m, 14s per answer␛[0m
+␛[1;38;2;232;230;227m⏳ Weekly limit ␛[22;38;2;232;230;227m[␛[22;38;2;31;191;138m████␛[22;38;2;142;142;142m░░░░░░␛[22;38;2;232;230;227m] ␛[22;38;2;31;191;138m41%␛[22;38;2;142;142;142m – ␛[22;38;2;31;191;138mon track for 72%␛[22;38;2;142;142;142m, resets in 3d 1h                            ␛[22;38;2;232;230;227m🔄 ␛[22;38;2;142;142;142mlimits updated 7:58 AM␛[0m
+␛[1;38;2;232;230;227m💰 Cost         ␛[22;38;2;232;230;227m$12.85␛[22;38;2;142;142;142m this session / all sessions: ␛[22;38;2;232;230;227m$31.40␛[22;38;2;142;142;142m today, ␛[22;38;2;232;230;227m$310.20␛[22;38;2;142;142;142m this month            ␛[1;38;2;232;230;227m⚡ This session: ␛[22;38;2;232;230;227m820K␛[22;38;2;142;142;142m tokens/min␛[0m
+␛[1;38;2;232;230;227m🌐 All sessions ␛[22;38;2;232;230;227m3␛[22;38;2;142;142;142m open, 2 at work, ␛[22;38;2;232;230;227m24␛[22;38;2;142;142;142m agents running                                            ␛[1;38;2;232;230;227m⚡ All sessions: ␛[22;38;2;232;230;227m18.6M␛[22;38;2;142;142;142m tokens/min␛[0m
+␛[1;38;2;232;230;227m🧰 Skills used  ␛[22;38;2;232;230;227mswiftui, code-review, swift-testing, simplify                                   🔧 412␛[22;38;2;142;142;142m commands, ␛[22;38;2;232;230;227m38␛[22;38;2;142;142;142m edits␛[0m
+␛[1;38;2;232;230;227m💡 Build next   ␛[22;38;2;232;230;227moffline mode, so that saved places and their last forecast open without a connection␛[0m
+␛[1;38;2;232;230;227m🚀 AI upgrade   ␛]8;;https://github.com/anthropics/claude-code/releases␇␛[22;38;2;232;230;227m/doctor prompt-audit now checks saved notes, so rules that make Claude write worse can be found␛]8;;␇␛[22;38;2;142;142;142m (new today)␛[0m
+
+140 columns, light
+␛[1;38;2;36;41;47m📁 ␛]8;;https://github.com/example/weather-app␇weather-app␛]8;;␇  ␛[22;38;2;107;63;212m🌿 main␛[22;38;2;106;106;106m – ␛[22;38;2;88;125;0m5 staged␛[22;38;2;106;106;106m, ␛[22;38;2;135;106;0m8 unstaged␛[22;38;2;106;106;106m, ␛[22;38;2;88;125;0m+3 ␛[22;38;2;207;53;39m−1␛[22;38;2;106;106;106m files, ␛[22;38;2;88;125;0m+212 ␛[22;38;2;207;53;39m−48␛[22;38;2;106;106;106m lines, ␛[22;38;2;88;125;0m2 not pushed       ␛[22;38;2;0;113;107m🧠 Opus 5.6 ␛[22;38;2;106;106;106m(high effort)␛[0m
+␛[1;38;2;36;41;47m🔀 PR #142      ␛[22;38;2;135;106;0mwaiting for review␛[22;38;2;106;106;106m, ␛[22;38;2;88;125;0m+1,204 ␛[22;38;2;207;53;39m−310␛[22;38;2;106;106;106m lines                                           ␛[22;38;2;36;41;47m✅ ␛[22;38;2;88;125;0mCI passing␛[0m
+␛[22;38;2;36;41;47m💬 Rain cards␛[22;38;2;106;106;106m – ␛[22;38;2;0;113;107mRun the unit tests ␛[22;38;2;106;106;106m(1m 12s)                                                     ␛[22;38;2;36;41;47m👥 3␛[22;38;2;106;106;106m agents running, longest 4m 12s␛[0m
+␛[1;38;2;36;41;47m🏁 Done by      ␛[22;38;2;88;125;0m8:45 AM (in 45m)␛[22;38;2;106;106;106m – 7 of 12 screens done, 9m each                                ␛[22;38;2;36;41;47m🕐 47m␛[22;38;2;106;106;106m in this session␛[0m
+␛[1;38;2;36;41;47m📊 Context      ␛[22;38;2;36;41;47m[␛[22;38;2;207;53;39m█████████␛[22;38;2;106;106;106m░␛[22;38;2;36;41;47m] ␛[22;38;2;207;53;39m96%␛[22;38;2;106;106;106m – ␛[22;38;2;207;53;39mcompact now␛[22;38;2;106;106;106m, ␛[22;38;2;36;41;47m37K␛[22;38;2;106;106;106m of 967K left, compacted 7 times             ␛[22;38;2;36;41;47m💾 94%␛[22;38;2;106;106;106m cache hits, ␛[22;38;2;36;41;47m$49.42␛[22;38;2;106;106;106m saved␛[0m
+␛[1;38;2;36;41;47m⏳ 5-hour limit ␛[22;38;2;36;41;47m[␛[22;38;2;0;92;50m████␛[22;38;2;106;106;106m░░░░░░␛[22;38;2;36;41;47m] ␛[22;38;2;0;92;50m48%␛[22;38;2;106;106;106m – ␛[22;38;2;0;92;50mon track for 84%␛[22;38;2;106;106;106m, resets in 2h 10m                           ␛[22;38;2;36;41;47m🟢 API ok␛[22;38;2;106;106;106m, 14s per answer␛[0m
+␛[1;38;2;36;41;47m⏳ Weekly limit ␛[22;38;2;36;41;47m[␛[22;38;2;0;92;50m████␛[22;38;2;106;106;106m░░░░░░␛[22;38;2;36;41;47m] ␛[22;38;2;0;92;50m41%␛[22;38;2;106;106;106m – ␛[22;38;2;0;92;50mon track for 72%␛[22;38;2;106;106;106m, resets in 3d 1h                            ␛[22;38;2;36;41;47m🔄 ␛[22;38;2;106;106;106mlimits updated 7:58 AM␛[0m
+␛[1;38;2;36;41;47m💰 Cost         ␛[22;38;2;36;41;47m$12.85␛[22;38;2;106;106;106m this session / all sessions: ␛[22;38;2;36;41;47m$31.40␛[22;38;2;106;106;106m today, ␛[22;38;2;36;41;47m$310.20␛[22;38;2;106;106;106m this month            ␛[1;38;2;36;41;47m⚡ This session: ␛[22;38;2;36;41;47m820K␛[22;38;2;106;106;106m tokens/min␛[0m
+␛[1;38;2;36;41;47m🌐 All sessions ␛[22;38;2;36;41;47m3␛[22;38;2;106;106;106m open, 2 at work, ␛[22;38;2;36;41;47m24␛[22;38;2;106;106;106m agents running                                            ␛[1;38;2;36;41;47m⚡ All sessions: ␛[22;38;2;36;41;47m18.6M␛[22;38;2;106;106;106m tokens/min␛[0m
+␛[1;38;2;36;41;47m🧰 Skills used  ␛[22;38;2;36;41;47mswiftui, code-review, swift-testing, simplify                                   🔧 412␛[22;38;2;106;106;106m commands, ␛[22;38;2;36;41;47m38␛[22;38;2;106;106;106m edits␛[0m
+␛[1;38;2;36;41;47m💡 Build next   ␛[22;38;2;36;41;47moffline mode, so that saved places and their last forecast open without a connection␛[0m
+␛[1;38;2;36;41;47m🚀 AI upgrade   ␛]8;;https://github.com/anthropics/claude-code/releases␇␛[22;38;2;36;41;47m/doctor prompt-audit now checks saved notes, so rules that make Claude write worse can be found␛]8;;␇␛[22;38;2;106;106;106m (new today)␛[0m

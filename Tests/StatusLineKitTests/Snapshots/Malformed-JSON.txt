@@ -1,0 +1,26 @@
+60 columns, no color
+📁 weather-app | no session data
+
+60 columns, dark
+␛[1;38;2;232;230;227m📁 weather-app␛[22;38;2;142;142;142m | no session data␛[0m
+
+60 columns, light
+␛[1;38;2;36;41;47m📁 weather-app␛[22;38;2;106;106;106m | no session data␛[0m
+
+80 columns, no color
+📁 weather-app | no session data
+
+80 columns, dark
+␛[1;38;2;232;230;227m📁 weather-app␛[22;38;2;142;142;142m | no session data␛[0m
+
+80 columns, light
+␛[1;38;2;36;41;47m📁 weather-app␛[22;38;2;106;106;106m | no session data␛[0m
+
+140 columns, no color
+📁 weather-app | no session data
+
+140 columns, dark
+␛[1;38;2;232;230;227m📁 weather-app␛[22;38;2;142;142;142m | no session data␛[0m
+
+140 columns, light
+␛[1;38;2;36;41;47m📁 weather-app␛[22;38;2;106;106;106m | no session data␛[0m
