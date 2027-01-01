@@ -1,10 +1,11 @@
 import Foundation
 
-/// The limits that Claude Code reports, in the order they are shown. Which of them apply depends on the account.
+/// The limits that Claude Code tells a status line of, or in /usage, in the order they are shown. Which of them apply
+/// depends on the account.
 enum LimitKind: String, CaseIterable {
     case fiveHour = "five_hour"
     case sevenDay = "seven_day"
-    /// What a company lets somebody spend, behind a Claude apps gateway.
+    /// What a company lets somebody spend, behind a Claude apps gateway or beyond the limits of a plan.
     case spend = "spend_limit"
 
     /// Whether it comes with a plan, and not from a company.

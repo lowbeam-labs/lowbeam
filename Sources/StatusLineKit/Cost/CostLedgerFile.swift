@@ -13,12 +13,12 @@ struct CostLedgerFile {
         let ledger =
             changing(CostLedger(firstDay: day, at: look.time), attempts: patience) { $0.record(look, on: day) }
             ?? (try? load())
-        return ledger?.totals(on: day) ?? CostLedger.Totals()
+        return ledger?.totals(on: day, of: look.account) ?? CostLedger.Totals()
     }
 
     /// `time` is in seconds since 1970.
-    func add(_ cost: Double, on day: CostLedger.Day, at time: Double) {
-        _ = changing(CostLedger(firstDay: day, at: time), attempts: 5000) { $0.add(cost, on: day) }
+    func add(_ cost: Double, on day: CostLedger.Day, at time: Double, for account: String? = nil) {
+        _ = changing(CostLedger(firstDay: day, at: time), attempts: 5000) { $0.add(cost, on: day, for: account) }
     }
 
     /// Changes the ledger, or the new one where there is none yet.

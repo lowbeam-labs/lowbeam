@@ -24,6 +24,41 @@ struct CostLedgerTests {
         look(session, since: start, at: start, cost: 0, on: day)
     }
 
+    @Test("Every account has a sum of its own, and all of them together are in the other one")
+    func accounts() {
+        var ledger = CostLedger(firstDay: december20, at: 0)
+        let look = { (session: String, cost: Double, account: String?) in
+            CostLedger.Look(session: session, cost: cost, time: 10, duration: 5, account: account)
+        }
+        for (session, account) in [("a", "key"), ("b", "login"), ("c", nil)] as [(String, String?)] {
+            ledger.record(look(session, 1, account), on: december20)
+            #expect(ledger.totals(on: december20, of: account) == .init(month: 0, monthBegins: .moment(0)))
+        }
+        ledger.record(look("a", 3, "key"), on: december20)
+        ledger.record(look("b", 11, "login"), on: december20)
+        ledger.record(look("c", 101, nil), on: december20)
+        #expect(
+            ledger.totals(on: december20, of: "key")
+                == .init(month: 112, monthBegins: .moment(0), account: .init(cost: 2, begins: .moment(10), since: 10)))
+        #expect(ledger.totals(on: december20, of: "login").account?.cost == 10)
+        #expect(ledger.totals(on: december20, of: nil).account == nil)
+
+        // What runs in the background is paid for by the account that it is for, once that has a session that costs.
+        ledger.add(0.5, on: december21, for: "key")
+        ledger.add(0.5, on: december21, for: "another")
+        #expect(
+            ledger.totals(on: december21, of: "key")
+                == .init(
+                    today: 1, month: 113, monthBegins: .day(december20),
+                    account: .init(cost: 2.5, begins: .day(december20), since: 10)))
+        #expect(ledger.totals(on: december21, of: "another").account == nil)
+
+        // The next month begins for all of them.
+        for cost in [3.0, 7] { ledger.record(look("a", cost, "key"), on: january1) }
+        #expect(ledger.totals(on: january1, of: "key") == .init(today: 4, month: 4, account: .init(cost: 4)))
+        #expect(ledger.totals(on: january1, of: "login").account == .init(cost: 0))
+    }
+
     @Test("What a new session costs is counted from its beginning, and only once")
     mutating func newSession() {
         begin(at: 0, on: december20)

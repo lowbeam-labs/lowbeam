@@ -56,6 +56,7 @@ project, the pull request and the AI upgrade are links; Terminal, the app of mac
 | `on track for 72%` | the limit resets first, and at this pace so much of it is used by then |
 | `runs out in 1d 2h based on your average usage since last Mon` | when a limit is used up at your average pace, see [Limits](#limits) |
 | `63% of $500` | a spend limit says what it comes to |
+| `Usage $310.20 this month – on track for $671 by Jan 31` | for an account without limits: what its sessions on this Mac have cost this month, and what that comes to by the end of it at your average pace, see [Plans](#plans) |
 | `runs out in 2h 26m based on your last hour` | the same at the pace of the last hour, when that is faster |
 | `API ok, limits updated 7:58 AM` | the API has answered, and that is how old the limits are; with several limits, one below the other. After half an hour it turns yellow, and after an error it turns red and says which one. Without limits, it says when the last answer came |
 | `no answer for 20m` | Claude has been waiting for an answer of the API for much longer than usual |
@@ -190,7 +191,7 @@ its use set back, for example after a change of your plan, the lower number coun
 lower by three points or more: a smaller difference only means that an answer was late. Accounts that you use side by
 side with `CLAUDE_CONFIG_DIR` are kept apart. Two logins in the same folder are told apart by when their limits reset.
 
-Every limit has an estimate, and behind it stands what it goes by:
+Every limit that says when it resets has an estimate, and behind it stands what that goes by:
 
 - Your average usage, nights and breaks included, since the limit began. When you have changed to another account in the
   middle of its week, it counts from your first use there, because the days before say nothing.
@@ -208,9 +209,24 @@ The status line works with every plan and every way to pay. What Claude Code tel
 | Plan | Limits | Cost |
 |---|---|---|
 | Pro, Max, Ultra | the 5-hour limit and the weekly limit, from the first answer on | what the same use would cost on the API. The plan covers it, and usage credits what goes beyond |
-| Team, Enterprise | Claude Code tells a status line of none. `/usage` shows them | the same. Some contracts of Enterprise bill what is used |
+| Team, and Enterprise with seats | the same two, shortly after the first answer, and the spend limit that your company has set for you, once you have spent some of it | the same |
+| Enterprise that is billed by use, the API, Amazon Bedrock, Google Cloud, Microsoft Foundry | Claude Code tells of none. `Usage` says what this month has cost and where it is heading | an estimate at the list prices of Anthropic, if your company has not set others; what you pay can differ |
 | a company with a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway-spend-limits) | its spend limit, such as `63% of $500` | an estimate |
-| the API, Amazon Bedrock, Google Cloud, Microsoft Foundry | none | an estimate at the list prices of Anthropic, if your company has not set others; what you pay can differ |
+
+On Team and Enterprise, Claude Code [does not tell a status line of the
+limits](https://code.claude.com/docs/en/statusline#available-data). When an answer has come without any, Lowbeam asks
+for them with `/usage` in the background. That uses no model and costs nothing, but Claude Code reads all that it has
+saved in the last week for it, which can take a minute. So Lowbeam asks only after a new answer, and once for all
+sessions that sign in the same way. Then it waits ten minutes, or thirty times as long as it took, up to an hour. Limits
+of single models are only in `/usage` itself.
+
+`Usage` adds up the sessions of one account on this Mac since the month began, or since Lowbeam has first seen it at
+work. Another account is not in it: one with another `CLAUDE_CONFIG_DIR`, or one that you reach in another way, such as
+with a key instead of a login. Two logins or two keys that you use in turn count as one. What has no status line, such
+as `claude -p`, is not in it either. The estimate goes by the average since then, nights and weekends included, and
+needs half a day. A spend limit that your company has set for such an account is not in it, because Claude Code does not
+tell of it. With a login, Lowbeam looks again after ten minutes, and then once an hour at most, whether there are
+limits after all. With a key or a cloud there cannot be any, so nobody asks.
 
 What runs in the background gets to Claude in the same way as the session that it is for: with your sign-in, with a key
 or a cloud from the environment, with the key that `apiKeyHelper` or `awsCredentialExport` prints, with the headers of
@@ -223,13 +239,30 @@ itself, a sign-in, a helper or `env` in your own settings works.
 Claude Code asks you once whether to use a key that is in `ANTHROPIC_API_KEY`. In the background it would use it without
 asking, and you would pay for that. So when your sessions go by your plan although there is such a key, the runs in the
 background leave it alone, too, and there are none before your first answer has shown which of the two it is. On Team
-and Enterprise nobody can tell, because Claude Code names no limits there: take a key that you have declined out of the
-environment.
+and Enterprise, Lowbeam cannot tell which it is, and goes by the key in the background: you pay for the ideas with it,
+and the line says `Usage` in place of your limits. So unset a key that you have declined.
 
-Two settings of companies change what you see. With `allowManagedHooksOnly`, Claude Code shows no status line but the
-one of the company. With `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, nothing is fetched but what Claude itself needs:
-the status line does not say then what the cache has saved or what GitHub knows about a pull request, and there are no
-AI upgrades.
+### In a company
+
+The installer changes nothing but files in your own account, so it needs no administrator. But what a company has set
+for Claude Code counts more than your own settings:
+
+- `allowManagedHooksOnly` allows no status line but one of the company, and `disableAllHooks` turns off every one. When
+  the company has set a status line itself, Claude Code shows only that. The installer says which of these it is, and
+  only an administrator of the company can change it.
+- `strictPluginOnlyCustomization` can lock skills, hooks or both. Without your skills there is no `/lowbeam`,
+  `/build-next` or `/ai-upgrade`, and `~/.claude/bin/lowbeam --choices` says how to choose in Terminal. Without your
+  hooks, Lowbeam does not hear of steps on the task list, of work in the background and of errors of the API, it counts
+  agents at work as done, and no new suggestion follows a compaction.
+- `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` lets nothing be fetched but what Claude itself needs. Then nobody asks for
+  the limits on Team and Enterprise, the status line does not say what the cache has saved or what GitHub knows about a
+  pull request, and there are no AI upgrades.
+- If your company allows only certain models, name one of them in [your choices](../README.md#make-it-yours). Otherwise
+  Claude Code takes another one in the background, which can cost more.
+- If your company measures Claude Code with [OpenTelemetry](https://code.claude.com/docs/en/monitoring-usage), each run
+  that Lowbeam starts counts as a session.
+- If your Mac only starts programs from a list, Lowbeam has to be on it by its hash, and again for every new version,
+  because it has no Developer ID from Apple. The README says [how to check where it comes from](../README.md#install).
 
 ## Cost
 

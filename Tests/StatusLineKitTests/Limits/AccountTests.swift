@@ -58,7 +58,7 @@ struct AccountTests {
         arguments: [
             // Pro, Max and Ultra. Some accounts have only one of them.
             ([fiveHours, week], inFull), ([week], [inFull[1]]), ([fiveHours], [inFull[0]]),
-            // Team, Enterprise, the API, and the clouds of others: Claude Code tells of none.
+            // All others, before anybody has asked /usage: Claude Code tells of none with an answer.
             ([], ["⏳ Limits       none reported – see /usage"]),
             // A company with a gateway of its own. What the limit comes to is told a little later.
             (

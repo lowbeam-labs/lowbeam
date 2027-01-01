@@ -11,6 +11,8 @@ This is what can be chosen, and how it is now:
 
 !`~/.claude/bin/lowbeam --choices`
 
+If there is only a note here that commands are disabled, run this one yourself: `~/.claude/bin/lowbeam --choices`
+
 If they have not said what they want, tell them in a few plain sentences what can be changed, give three examples of what they could say, and stop.
 
 1. Make each choice with `~/.claude/bin/lowbeam --set NAME VALUE`. Put a value with spaces or signs in single quotes: `--set lines 'context, limits, cost'`, `--set colors '{"good": "#4C8DFF", "limitGood": "#2F6FE0"}'`. A choice replaces all that was there under this name, so say again what has to stay.

@@ -34,6 +34,22 @@ struct CostLedgerFileTests {
         #expect(file.record(look(cost: 5), on: tuesday).today == 5)
     }
 
+    @Test("When it cannot be written, the sum of an account does not grow with every look, and nothing is lost")
+    func fullDisk() throws {
+        begin()
+        var look = look(cost: 2)
+        look.account = "key"
+        #expect(file.record(look, on: tuesday).account?.cost == 2)
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
+        look.cost = 7
+        for _ in 1...3 { #expect(file.record(look, on: tuesday).account?.cost != 12) }
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        #expect(file.record(look, on: tuesday).account?.cost == 7)
+        #expect(file.record(look, on: tuesday).today == 7)
+        file.add(1, on: tuesday, at: 0, for: "key")
+        #expect(file.record(look, on: tuesday).account?.cost == 8)
+    }
+
     @Test("Many writers at once lose nothing")
     func contention() {
         DispatchQueue.concurrentPerform(iterations: 40) { [file, tuesday] _ in file.add(1, on: tuesday, at: 0) }

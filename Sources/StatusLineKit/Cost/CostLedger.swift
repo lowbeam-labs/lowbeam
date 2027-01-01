@@ -24,9 +24,18 @@ struct CostLedger: Codable, Equatable {
             case moment(Double)
         }
 
+        struct Month: Equatable {
+            var cost: Double
+            var begins = Beginning.month
+            /// When it began to count, in seconds since 1970. Nil when it counts all of the month.
+            var since: Double?
+        }
+
         var today: Double?
         var month: Double?
         var monthBegins = Beginning.month
+        /// What the account that was asked for has used this month. Nil before its first cost.
+        var account: Month?
     }
 
     /// One look at a session: what it has cost so far, and since when.
@@ -39,6 +48,8 @@ struct CostLedger: Codable, Equatable {
         var duration: Double
         /// What the cost covers.
         var period = CountPeriod.session
+        /// Who pays for it, when that is no plan whose limits say how much of it is used.
+        var account: String?
     }
 
     /// The cost of a session as one process counts it. The next process to resume the session goes on from there, or
@@ -73,6 +84,8 @@ struct CostLedger: Codable, Equatable {
     /// It can go back to one of these: the clock was wrong for a moment, or two sessions go by different time zones.
     /// The newest is the last one. Nil before the first time.
     private var left: [Left]?
+    /// What each of the accounts has cost, without its sessions. Nil before the first one.
+    private var accounts: [String: CostLedger]?
 
     init(firstDay: Day, at firstMoment: Double? = nil) {
         self.firstDay = firstDay
@@ -92,27 +105,40 @@ struct CostLedger: Codable, Equatable {
         counts[index].lastSeen = self.day
         // Two looks can arrive in the wrong order: only a new high is new spending.
         if look.cost > counts[index].cost {
-            add(look.cost - counts[index].cost, on: day)
+            if let account = look.account, accounts?[account] == nil {
+                accounts = (accounts ?? [:]).merging([account: CostLedger(firstDay: day, at: look.time)]) { $1 }
+            }
+            add(look.cost - counts[index].cost, on: day, for: look.account)
             counts[index].cost = look.cost
         }
     }
 
-    /// Adds a cost that no session shows.
-    mutating func add(_ cost: Double, on day: Day) {
+    /// Adds a cost that no session shows. An account begins with a session, and not with this.
+    mutating func add(_ cost: Double, on day: Day, for account: String? = nil) {
         turn(to: day)
         today += cost
         month += cost
+        if let account { accounts?[account]?.add(cost, on: day) }
     }
 
-    func totals(on day: Day) -> Totals {
+    func totals(on day: Day, of account: String? = nil) -> Totals {
         var ledger = self
         ledger.turn(to: day)
+        let used = account.flatMap { accounts?[$0]?.month(on: day) }
         if day.rawValue <= firstDay.rawValue {
-            return firstMoment.map { Totals(month: ledger.month, monthBegins: .moment($0)) } ?? Totals()
+            return firstMoment.map { Totals(month: ledger.month, monthBegins: .moment($0), account: used) }
+                ?? Totals(account: used)
         }
         return Totals(
             today: ledger.today, month: ledger.month,
-            monthBegins: firstDay.month < day.month ? .month : .day(firstDay))
+            monthBegins: firstDay.month < day.month ? .month : .day(firstDay), account: used)
+    }
+
+    private func month(on day: Day) -> Totals.Month? {
+        let totals = totals(on: day)
+        return totals.month.map {
+            .init(cost: $0, begins: totals.monthBegins, since: totals.monthBegins == .month ? nil : firstMoment)
+        }
     }
 
     /// How much of the cost was there before the first look at a count. Claude Code shows a session before it spends

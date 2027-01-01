@@ -4,7 +4,7 @@
 💬 Rain cards – Run the unit tests (1m 12s)
 🏁 Done by      8:45 AM (in 45m) – 7 of 12 screens done
 📊 Context      [█████░░░░░] 59% – 387K of 967K left
-⏳ Limits       none reported     🟢 API ok
+⏳ Usage        $310.20 this month – on track for $671
 💰 Cost         $12.85 this session
 🌐 All sessions 3 open, 2 at work, 24 agents running
 🧰 Skills used  swiftui, code-review, swift-testing…
@@ -17,7 +17,7 @@
 ␛[22;38;2;232;230;227m💬 Rain cards␛[22;38;2;142;142;142m – ␛[22;38;2;127;227;220mRun the unit tests ␛[22;38;2;142;142;142m(1m 12s)␛[0m
 ␛[1;38;2;232;230;227m🏁 Done by      ␛[22;38;2;168;230;60m8:45 AM (in 45m)␛[22;38;2;142;142;142m – 7 of 12 screens done␛[0m
 ␛[1;38;2;232;230;227m📊 Context      ␛[22;38;2;232;230;227m[␛[22;38;2;168;230;60m█████␛[22;38;2;142;142;142m░░░░░␛[22;38;2;232;230;227m] ␛[22;38;2;168;230;60m59%␛[22;38;2;142;142;142m – ␛[22;38;2;232;230;227m387K␛[22;38;2;142;142;142m of 967K left␛[0m
-␛[1;38;2;232;230;227m⏳ Limits       ␛[22;38;2;142;142;142mnone reported     ␛[22;38;2;232;230;227m🟢 API ok␛[0m
+␛[1;38;2;232;230;227m⏳ Usage        ␛[22;38;2;232;230;227m$310.20␛[22;38;2;142;142;142m this month – on track for ␛[22;38;2;232;230;227m$671␛[0m
 ␛[1;38;2;232;230;227m💰 Cost         ␛[22;38;2;232;230;227m$12.85␛[22;38;2;142;142;142m this session␛[0m
 ␛[1;38;2;232;230;227m🌐 All sessions ␛[22;38;2;232;230;227m3␛[22;38;2;142;142;142m open, 2 at work, ␛[22;38;2;232;230;227m24␛[22;38;2;142;142;142m agents running␛[0m
 ␛[1;38;2;232;230;227m🧰 Skills used  ␛[22;38;2;232;230;227mswiftui, code-review, swift-testing…␛[0m
@@ -30,7 +30,7 @@
 ␛[22;38;2;36;41;47m💬 Rain cards␛[22;38;2;106;106;106m – ␛[22;38;2;0;113;107mRun the unit tests ␛[22;38;2;106;106;106m(1m 12s)␛[0m
 ␛[1;38;2;36;41;47m🏁 Done by      ␛[22;38;2;88;125;0m8:45 AM (in 45m)␛[22;38;2;106;106;106m – 7 of 12 screens done␛[0m
 ␛[1;38;2;36;41;47m📊 Context      ␛[22;38;2;36;41;47m[␛[22;38;2;88;125;0m█████␛[22;38;2;106;106;106m░░░░░␛[22;38;2;36;41;47m] ␛[22;38;2;88;125;0m59%␛[22;38;2;106;106;106m – ␛[22;38;2;36;41;47m387K␛[22;38;2;106;106;106m of 967K left␛[0m
-␛[1;38;2;36;41;47m⏳ Limits       ␛[22;38;2;106;106;106mnone reported     ␛[22;38;2;36;41;47m🟢 API ok␛[0m
+␛[1;38;2;36;41;47m⏳ Usage        ␛[22;38;2;36;41;47m$310.20␛[22;38;2;106;106;106m this month – on track for ␛[22;38;2;36;41;47m$671␛[0m
 ␛[1;38;2;36;41;47m💰 Cost         ␛[22;38;2;36;41;47m$12.85␛[22;38;2;106;106;106m this session␛[0m
 ␛[1;38;2;36;41;47m🌐 All sessions ␛[22;38;2;36;41;47m3␛[22;38;2;106;106;106m open, 2 at work, ␛[22;38;2;36;41;47m24␛[22;38;2;106;106;106m agents running␛[0m
 ␛[1;38;2;36;41;47m🧰 Skills used  ␛[22;38;2;36;41;47mswiftui, code-review, swift-testing…␛[0m
@@ -43,7 +43,7 @@
 💬 Rain cards – Run the unit tests (1m 12s)           👥 3 agents running
 🏁 Done by      8:45 AM (in 45m) – 7 of 12 screens done, 9m each
 📊 Context      [█████░░░░░] 59% – 387K of 967K left, compacted 7 times
-⏳ Limits       none reported – see /usage            🟢 API ok
+⏳ Usage        $310.20 this month                    🟢 API ok
 💰 Cost         $12.85 this session / all sessions: $31.40 today
 🌐 All sessions 3 open, 24 agents running             ⚡ All: 18.6M/min
 🧰 Skills used  swiftui, code-review…                 🔧 412 commands
@@ -56,7 +56,7 @@
 ␛[22;38;2;232;230;227m💬 Rain cards␛[22;38;2;142;142;142m – ␛[22;38;2;127;227;220mRun the unit tests ␛[22;38;2;142;142;142m(1m 12s)           ␛[22;38;2;232;230;227m👥 3␛[22;38;2;142;142;142m agents running␛[0m
 ␛[1;38;2;232;230;227m🏁 Done by      ␛[22;38;2;168;230;60m8:45 AM (in 45m)␛[22;38;2;142;142;142m – 7 of 12 screens done, 9m each␛[0m
 ␛[1;38;2;232;230;227m📊 Context      ␛[22;38;2;232;230;227m[␛[22;38;2;168;230;60m█████␛[22;38;2;142;142;142m░░░░░␛[22;38;2;232;230;227m] ␛[22;38;2;168;230;60m59%␛[22;38;2;142;142;142m – ␛[22;38;2;232;230;227m387K␛[22;38;2;142;142;142m of 967K left, compacted 7 times␛[0m
-␛[1;38;2;232;230;227m⏳ Limits       ␛[22;38;2;142;142;142mnone reported – see /usage            ␛[22;38;2;232;230;227m🟢 API ok␛[0m
+␛[1;38;2;232;230;227m⏳ Usage        ␛[22;38;2;232;230;227m$310.20␛[22;38;2;142;142;142m this month                    ␛[22;38;2;232;230;227m🟢 API ok␛[0m
 ␛[1;38;2;232;230;227m💰 Cost         ␛[22;38;2;232;230;227m$12.85␛[22;38;2;142;142;142m this session / all sessions: ␛[22;38;2;232;230;227m$31.40␛[22;38;2;142;142;142m today␛[0m
 ␛[1;38;2;232;230;227m🌐 All sessions ␛[22;38;2;232;230;227m3␛[22;38;2;142;142;142m open, ␛[22;38;2;232;230;227m24␛[22;38;2;142;142;142m agents running             ␛[1;38;2;232;230;227m⚡ All: ␛[22;38;2;232;230;227m18.6M␛[22;38;2;142;142;142m/min␛[0m
 ␛[1;38;2;232;230;227m🧰 Skills used  ␛[22;38;2;232;230;227mswiftui, code-review…                 🔧 412␛[22;38;2;142;142;142m commands␛[0m
@@ -69,7 +69,7 @@
 ␛[22;38;2;36;41;47m💬 Rain cards␛[22;38;2;106;106;106m – ␛[22;38;2;0;113;107mRun the unit tests ␛[22;38;2;106;106;106m(1m 12s)           ␛[22;38;2;36;41;47m👥 3␛[22;38;2;106;106;106m agents running␛[0m
 ␛[1;38;2;36;41;47m🏁 Done by      ␛[22;38;2;88;125;0m8:45 AM (in 45m)␛[22;38;2;106;106;106m – 7 of 12 screens done, 9m each␛[0m
 ␛[1;38;2;36;41;47m📊 Context      ␛[22;38;2;36;41;47m[␛[22;38;2;88;125;0m█████␛[22;38;2;106;106;106m░░░░░␛[22;38;2;36;41;47m] ␛[22;38;2;88;125;0m59%␛[22;38;2;106;106;106m – ␛[22;38;2;36;41;47m387K␛[22;38;2;106;106;106m of 967K left, compacted 7 times␛[0m
-␛[1;38;2;36;41;47m⏳ Limits       ␛[22;38;2;106;106;106mnone reported – see /usage            ␛[22;38;2;36;41;47m🟢 API ok␛[0m
+␛[1;38;2;36;41;47m⏳ Usage        ␛[22;38;2;36;41;47m$310.20␛[22;38;2;106;106;106m this month                    ␛[22;38;2;36;41;47m🟢 API ok␛[0m
 ␛[1;38;2;36;41;47m💰 Cost         ␛[22;38;2;36;41;47m$12.85␛[22;38;2;106;106;106m this session / all sessions: ␛[22;38;2;36;41;47m$31.40␛[22;38;2;106;106;106m today␛[0m
 ␛[1;38;2;36;41;47m🌐 All sessions ␛[22;38;2;36;41;47m3␛[22;38;2;106;106;106m open, ␛[22;38;2;36;41;47m24␛[22;38;2;106;106;106m agents running             ␛[1;38;2;36;41;47m⚡ All: ␛[22;38;2;36;41;47m18.6M␛[22;38;2;106;106;106m/min␛[0m
 ␛[1;38;2;36;41;47m🧰 Skills used  ␛[22;38;2;36;41;47mswiftui, code-review…                 🔧 412␛[22;38;2;106;106;106m commands␛[0m
@@ -82,8 +82,8 @@
 💬 Rain cards – Run the unit tests (1m 12s)                                                     👥 3 agents running, longest 4m 12s
 🏁 Done by      8:45 AM (in 45m) – 7 of 12 screens done, 9m each                                🕐 47m in this session
 📊 Context      [█████░░░░░] 59% – 387K of 967K left, compacted 7 times                         💾 94% cache hits, $49.42 saved
-⏳ Limits       none reported – see /usage                                                      🟢 API ok, answered 7:58 AM
-💰 Cost         $12.85 this session / all sessions: $31.40 today, $310.20 this month            ⚡ This session: 820K tokens/min
+⏳ Usage        $310.20 this month – on track for $671 by Jan 31 based on your average usage    🟢 API ok, answered 7:58 AM
+💰 Cost         $12.85 this session / all sessions: $31.40 today                                ⚡ This session: 820K tokens/min
 🌐 All sessions 3 open, 2 at work, 24 agents running                                            ⚡ All sessions: 18.6M tokens/min
 🧰 Skills used  swiftui, code-review, swift-testing, simplify                                   🔧 412 commands, 38 edits
 💡 Build next   offline mode, so that saved places and their last forecast open without a connection
@@ -95,8 +95,8 @@
 ␛[22;38;2;232;230;227m💬 Rain cards␛[22;38;2;142;142;142m – ␛[22;38;2;127;227;220mRun the unit tests ␛[22;38;2;142;142;142m(1m 12s)                                                     ␛[22;38;2;232;230;227m👥 3␛[22;38;2;142;142;142m agents running, longest 4m 12s␛[0m
 ␛[1;38;2;232;230;227m🏁 Done by      ␛[22;38;2;168;230;60m8:45 AM (in 45m)␛[22;38;2;142;142;142m – 7 of 12 screens done, 9m each                                ␛[22;38;2;232;230;227m🕐 47m␛[22;38;2;142;142;142m in this session␛[0m
 ␛[1;38;2;232;230;227m📊 Context      ␛[22;38;2;232;230;227m[␛[22;38;2;168;230;60m█████␛[22;38;2;142;142;142m░░░░░␛[22;38;2;232;230;227m] ␛[22;38;2;168;230;60m59%␛[22;38;2;142;142;142m – ␛[22;38;2;232;230;227m387K␛[22;38;2;142;142;142m of 967K left, compacted 7 times                         ␛[22;38;2;232;230;227m💾 94%␛[22;38;2;142;142;142m cache hits, ␛[22;38;2;232;230;227m$49.42␛[22;38;2;142;142;142m saved␛[0m
-␛[1;38;2;232;230;227m⏳ Limits       ␛[22;38;2;142;142;142mnone reported – see /usage                                                      ␛[22;38;2;232;230;227m🟢 API ok␛[22;38;2;142;142;142m, answered 7:58 AM␛[0m
-␛[1;38;2;232;230;227m💰 Cost         ␛[22;38;2;232;230;227m$12.85␛[22;38;2;142;142;142m this session / all sessions: ␛[22;38;2;232;230;227m$31.40␛[22;38;2;142;142;142m today, ␛[22;38;2;232;230;227m$310.20␛[22;38;2;142;142;142m this month            ␛[1;38;2;232;230;227m⚡ This session: ␛[22;38;2;232;230;227m820K␛[22;38;2;142;142;142m tokens/min␛[0m
+␛[1;38;2;232;230;227m⏳ Usage        ␛[22;38;2;232;230;227m$310.20␛[22;38;2;142;142;142m this month – on track for ␛[22;38;2;232;230;227m$671 ␛[22;38;2;142;142;142mby Jan 31 based on your average usage    ␛[22;38;2;232;230;227m🟢 API ok␛[22;38;2;142;142;142m, answered 7:58 AM␛[0m
+␛[1;38;2;232;230;227m💰 Cost         ␛[22;38;2;232;230;227m$12.85␛[22;38;2;142;142;142m this session / all sessions: ␛[22;38;2;232;230;227m$31.40␛[22;38;2;142;142;142m today                                ␛[1;38;2;232;230;227m⚡ This session: ␛[22;38;2;232;230;227m820K␛[22;38;2;142;142;142m tokens/min␛[0m
 ␛[1;38;2;232;230;227m🌐 All sessions ␛[22;38;2;232;230;227m3␛[22;38;2;142;142;142m open, 2 at work, ␛[22;38;2;232;230;227m24␛[22;38;2;142;142;142m agents running                                            ␛[1;38;2;232;230;227m⚡ All sessions: ␛[22;38;2;232;230;227m18.6M␛[22;38;2;142;142;142m tokens/min␛[0m
 ␛[1;38;2;232;230;227m🧰 Skills used  ␛[22;38;2;232;230;227mswiftui, code-review, swift-testing, simplify                                   🔧 412␛[22;38;2;142;142;142m commands, ␛[22;38;2;232;230;227m38␛[22;38;2;142;142;142m edits␛[0m
 ␛[1;38;2;232;230;227m💡 Build next   ␛[22;38;2;232;230;227moffline mode, so that saved places and their last forecast open without a connection␛[0m
@@ -108,8 +108,8 @@
 ␛[22;38;2;36;41;47m💬 Rain cards␛[22;38;2;106;106;106m – ␛[22;38;2;0;113;107mRun the unit tests ␛[22;38;2;106;106;106m(1m 12s)                                                     ␛[22;38;2;36;41;47m👥 3␛[22;38;2;106;106;106m agents running, longest 4m 12s␛[0m
 ␛[1;38;2;36;41;47m🏁 Done by      ␛[22;38;2;88;125;0m8:45 AM (in 45m)␛[22;38;2;106;106;106m – 7 of 12 screens done, 9m each                                ␛[22;38;2;36;41;47m🕐 47m␛[22;38;2;106;106;106m in this session␛[0m
 ␛[1;38;2;36;41;47m📊 Context      ␛[22;38;2;36;41;47m[␛[22;38;2;88;125;0m█████␛[22;38;2;106;106;106m░░░░░␛[22;38;2;36;41;47m] ␛[22;38;2;88;125;0m59%␛[22;38;2;106;106;106m – ␛[22;38;2;36;41;47m387K␛[22;38;2;106;106;106m of 967K left, compacted 7 times                         ␛[22;38;2;36;41;47m💾 94%␛[22;38;2;106;106;106m cache hits, ␛[22;38;2;36;41;47m$49.42␛[22;38;2;106;106;106m saved␛[0m
-␛[1;38;2;36;41;47m⏳ Limits       ␛[22;38;2;106;106;106mnone reported – see /usage                                                      ␛[22;38;2;36;41;47m🟢 API ok␛[22;38;2;106;106;106m, answered 7:58 AM␛[0m
-␛[1;38;2;36;41;47m💰 Cost         ␛[22;38;2;36;41;47m$12.85␛[22;38;2;106;106;106m this session / all sessions: ␛[22;38;2;36;41;47m$31.40␛[22;38;2;106;106;106m today, ␛[22;38;2;36;41;47m$310.20␛[22;38;2;106;106;106m this month            ␛[1;38;2;36;41;47m⚡ This session: ␛[22;38;2;36;41;47m820K␛[22;38;2;106;106;106m tokens/min␛[0m
+␛[1;38;2;36;41;47m⏳ Usage        ␛[22;38;2;36;41;47m$310.20␛[22;38;2;106;106;106m this month – on track for ␛[22;38;2;36;41;47m$671 ␛[22;38;2;106;106;106mby Jan 31 based on your average usage    ␛[22;38;2;36;41;47m🟢 API ok␛[22;38;2;106;106;106m, answered 7:58 AM␛[0m
+␛[1;38;2;36;41;47m💰 Cost         ␛[22;38;2;36;41;47m$12.85␛[22;38;2;106;106;106m this session / all sessions: ␛[22;38;2;36;41;47m$31.40␛[22;38;2;106;106;106m today                                ␛[1;38;2;36;41;47m⚡ This session: ␛[22;38;2;36;41;47m820K␛[22;38;2;106;106;106m tokens/min␛[0m
 ␛[1;38;2;36;41;47m🌐 All sessions ␛[22;38;2;36;41;47m3␛[22;38;2;106;106;106m open, 2 at work, ␛[22;38;2;36;41;47m24␛[22;38;2;106;106;106m agents running                                            ␛[1;38;2;36;41;47m⚡ All sessions: ␛[22;38;2;36;41;47m18.6M␛[22;38;2;106;106;106m tokens/min␛[0m
 ␛[1;38;2;36;41;47m🧰 Skills used  ␛[22;38;2;36;41;47mswiftui, code-review, swift-testing, simplify                                   🔧 412␛[22;38;2;106;106;106m commands, ␛[22;38;2;36;41;47m38␛[22;38;2;106;106;106m edits␛[0m
 ␛[1;38;2;36;41;47m💡 Build next   ␛[22;38;2;36;41;47moffline mode, so that saved places and their last forecast open without a connection␛[0m

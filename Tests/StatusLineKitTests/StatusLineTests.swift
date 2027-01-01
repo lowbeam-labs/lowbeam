@@ -71,6 +71,28 @@ struct StatusLineTests {
         #expect(durations == [expected])
     }
 
+    @Test(
+        "A cost also counts for the account of the session, unless that is a plan whose limits are known",
+        arguments: [(nil, "key"), (false, "key"), (true, nil)] as [(Bool?, String?)])
+    func account(isOnPlan: Bool?, expected: String?) {
+        var accounts: [String?] = []
+        let statusLine = StatusLine(
+            environment: [:], now: Scenario.now, calendar: Scenario.calendar, workingDirectory: "/here",
+            git: { _, _ in nil },
+            spending: {
+                accounts.append($0.account)
+                return .init(month: 7, account: $0.account.map { _ in .init(cost: 3) })
+            },
+            account: {
+                #expect($0.session == "a")
+                return "key"
+            }, nextStep: { _ in nil }, limits: { _ in .init(isOnPlan: isOnPlan) })
+        let cost = #"{"total_cost_usd": 3, "total_duration_ms": 5000}"#
+        let lines = statusLine.lines(for: Data(#"{"session_id": "a", "cost": \#(cost)}"#.utf8)).map(\.text)
+        #expect(accounts == [expected])
+        #expect(lines.contains { $0.hasPrefix("⏳ Usage        $3.00 this month") } == (expected != nil))
+    }
+
     @Test("Whoever adds the costs up hears what a cost covers, if anybody knows that")
     func spending() {
         for period in [nil, CountPeriod.since(5), .incomplete] {

@@ -1,5 +1,5 @@
 /// How the use of one limit has grown in its window. The limit belongs to the account, so all sessions add to one
-/// record: each of them only hears of it with its own answers.
+/// record: each of them only hears of it with its own answers, and /usage is one more that does.
 struct LimitTrend: Codable, Equatable {
     private struct Step: Codable, Equatable {
         var time: Double

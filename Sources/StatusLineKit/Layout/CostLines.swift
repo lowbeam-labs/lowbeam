@@ -1,9 +1,14 @@
+import Foundation
+
 // MARK: - What does it cost
 
 extension StatusLayout {
     var cost: LineLayout {
         guard let cost = input.cost else { return LineLayout() }
-        var totals = [(Segment.Kind.today, spending.today, "today"), (.month, spending.month, monthName)]
+        // Nobody needs the same number twice. Where there are several accounts, they differ.
+        let isTwice = { usage != nil && Reading.dollars($0) == (spending.account?.cost).map(Reading.dollars) }
+        let month = spending.month.flatMap { isTwice($0) ? nil : $0 }
+        var totals = [(Segment.Kind.today, spending.today, "today"), (.month, month, name(of: spending.monthBegins))]
             .compactMap { kind, dollars, period in
                 dollars.map {
                     Segment(kind, after: ", ", [Run(Reading.dollars($0), .primary), Run(" \(period)", .quiet)])
@@ -30,8 +35,33 @@ extension StatusLayout {
         return [Segment(.owner, owner), alone, Segment([Run(" " + since(start), .quiet)])].compactMap(\.self)
     }
 
-    private var monthName: String {
-        switch spending.monthBegins {
+    /// What the account has used this month and what it is going to be by the end of it, when nobody knows of any limits.
+    /// Nil for all others.
+    var usage: [Segment]? {
+        guard limits.known.isEmpty, limits.awaited == nil, arrangement.shows(.limits), let used = spending.account
+        else { return nil }
+        let amount = [Run(Reading.dollars(used.cost), .primary), Run(" \(name(of: used.begins))", .quiet)]
+        return [Segment.label(LimitKind.icon, "Usage"), Segment(amount)] + outlook(from: used)
+    }
+
+    private func outlook(from used: CostLedger.Totals.Month) -> [Segment] {
+        guard used.cost > 0, let month = calendar.dateInterval(of: .month, for: Date(timeIntervalSince1970: now))
+        else { return [] }
+        let elapsed = now - (used.since ?? month.start.timeIntervalSince1970)
+        guard elapsed >= LimitPace.leastTime else {
+            return [Segment(.hint, after: Gauge.dash, [Run("too early for an estimate", .quiet)])]
+        }
+        let total = used.cost + used.cost / elapsed * (month.end.timeIntervalSince1970 - now)
+        let amount = [Run("on track for ", .quiet), Run(Reading.roundDollars(total.rounded()), .primary)]
+        let lastDay = Reading.date(month.end - 1, calendar: calendar)
+        return [
+            Segment(.hint, after: Gauge.dash, amount), Segment(.resetTime, after: " ", [Run("by \(lastDay)", .quiet)]),
+            Segment(.outlookBasis, after: " ", [Run("based on your average usage", .quiet)]),
+        ]
+    }
+
+    private func name(of beginning: CostLedger.Totals.Beginning) -> String {
+        switch beginning {
         case .month: "this month"
         case .day(let day): "since \(day.name)"
         case .moment(let time): since(time)

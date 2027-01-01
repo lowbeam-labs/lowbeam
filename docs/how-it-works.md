@@ -38,9 +38,10 @@ changes one day, these numbers go quiet until the status line knows the new form
 What takes longer never happens in a refresh. When something is due, the program notes that it has asked, starts itself
 once more in the background at the lowest priority, and goes on. That process asks Claude Code, `git`, `gh` or a public
 page, checks the answer and leaves it in a file, which the next refresh reads. A run of Claude Code has no commands, no
-web access, none of your hooks, no settings but what it needs to [sign in](guide.md#plans), and a budget; at most it can
-read the files of the project that [nobody has forbidden](guide.md#suggestions). When somebody ends the program, with
-Ctrl-C or as Claude Code does it with a refresh that comes too late, whatever it waits for ends with it.
+web access, none of your hooks, and no settings but what it needs to [sign in](guide.md#plans). One that asks a model has
+a budget, and at most it can read the files of the project that [nobody has forbidden](guide.md#suggestions). When
+somebody ends the program, with Ctrl-C or as Claude Code does it with a refresh that comes too late, whatever it waits
+for ends with it.
 
 `/lowbeam`, `/build-next` and `/ai-upgrade` are skills, texts that tell Claude what to do; they ask the program for what
 can be chosen or what the line shows. And after `install.sh --highest-effort`, `claude` in the terminal is a shell

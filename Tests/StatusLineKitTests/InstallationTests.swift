@@ -45,11 +45,57 @@ struct InstallationTests {
         #expect((installation.upgrades == nil) == isOffline)
     }
 
+    @Test("Nobody is asked about limits that are on no line, or when a company wants no traffic")
+    func usage() throws {
+        #expect(installation.usage(startedIn: nil) != nil)
+        let ban = ["HOME": home.url.path, "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"]
+        #expect(Installation(environment: ban).usage(startedIn: nil) == nil)
+        try Data(#"{"lines": ["context", "cost"]}"#.utf8).write(to: file)
+        #expect(installation.usage(startedIn: nil) == nil)
+        try Data(#"{"lines": ["limits"]}"#.utf8).write(to: file)
+        #expect(installation.usage(startedIn: nil) != nil)
+    }
+
+    @Test("With another folder of settings or another way to sign in, somebody else pays, and no key is in that")
+    func accounts() {
+        let account = { (environment: [String: String]) in
+            Installation(environment: environment.merging(["HOME": home.url.path]) { $1 }).account(startedIn: nil)
+        }
+        #expect(account([:]) == "")
+        #expect(
+            account(["CLAUDE_CONFIG_DIR": "/a/claude-work", "ANTHROPIC_API_KEY": "secret"])
+                == "/a/claude-work ANTHROPIC_API_KEY")
+    }
+
+    @Test("What a run in the background costs is added for whoever it is for")
+    func costOfRuns() {
+        let today = CostLedger.Day(Date(), calendar: Installation.calendar)
+        let look = { (cost: Double) in
+            CostLedger.Look(
+                session: "a", cost: cost, time: 10, duration: 5, account: installation.account(startedIn: nil))
+        }
+        for cost in [0.0, 2] { _ = installation.ledger.record(look(cost), on: today) }
+        installation.recordCost(1, startedIn: nil)
+        #expect(installation.ledger.record(look(2), on: today).account?.cost == 3)
+    }
+
+    @Test("Nobody is asked about limits where there cannot be any, also when only the project says so")
+    func withoutLogin() throws {
+        let key = ["HOME": home.url.path, "ANTHROPIC_API_KEY": "secret"]
+        #expect(Installation(environment: key).usage(startedIn: nil) == nil)
+        try home.write(#"{"apiKeyHelper": "print secret"}"#, to: "app/.claude/settings.json")
+        let project = home.url.appending(path: "app").path
+        #expect(installation.usage(startedIn: project) == nil)
+        #expect(installation.usage(startedIn: home.url.path) != nil)
+        #expect(installation.account(startedIn: project) == " apiKeyHelper")
+    }
+
     @Test("What has to last longer than a day is not with what is lost after one")
     func lifetimes() {
         #expect(installation.cache.lifetime == 1)
-        for cache in [installation.prices.cache, installation.limits.cache, installation.efforts.cache] {
-            #expect(cache.lifetime == 60)
+        let usage = installation.usage(startedIn: nil)
+        for cache in [installation.prices.cache, installation.limits.cache, installation.efforts.cache, usage?.cache] {
+            #expect(cache?.lifetime == 60)
         }
     }
 
