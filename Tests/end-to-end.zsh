@@ -48,7 +48,7 @@ case "\$*" in *'"topic"'*)
   exit;;
 esac
 case "\$*" in *stream-json*)
-  echo "\$(cat) with key: \$ANTHROPIC_API_KEY" >> $scratch/usages
+  echo "\$(cat) with \$ANTHROPIC_CUSTOM_HEADERS" >> $scratch/usages
   cat $scratch/usage
   exit;;
 esac
@@ -197,10 +197,14 @@ check "  and on Team and Enterprise, nobody is told of them with it, so Claude C
   '[[ "$(report l1 3 null)" == *"⏳ Limits not known yet – Claude Code is looking them up"* ]] &&
     soon "[[ \"\$(report l1 3 null)\" == *\"⏳ 5-hour limit [█░░░░░░░░░] 13% – \"*\"⏳ Weekly limit [██░░░░░░░░] 20% – \"* ]]"'
 check "  once for all sessions, and without a model" \
-  '[[ "$(report team 0 null)$(report team 3 null)" == *"⏳ 5-hour limit [█░░░░░░░░░] 13% – "* && "$(<$scratch/usages)" == "/usage with key: " ]]'
+  '[[ "$(report team 0 null)$(report team 3 null)" == *"⏳ 5-hour limit [█░░░░░░░░░] 13% – "* && "$(<$scratch/usages)" == "/usage with " ]]'
+print -r -- '{"customHeadersHelper": "echo {\\\"X-Folder\\\": \\\"${PWD##*/}\\\"}"}' > $home/.claude/settings.json
+check "  with the headers that a gateway needs, made where the session was started" \
+  '(export CLAUDE_CODE_OAUTH_TOKEN=made-up; report token 0 null; report token 3 null) > /dev/null; soon "[[ \"\$(tail -1 $scratch/usages)\" == \"/usage with X-Folder: app\" ]]"'
+rm $home/.claude/settings.json
 check "  and where a company wants no traffic, nobody is asked, and the line says what was used" \
   '[[ "$(export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1; report calm 0 null; spent=1.25 report calm 3 null)" == *"⏳ Usage \$0.25 since "* ]] &&
-    idle && (($(wc -l < $scratch/usages) == 1))'
+    idle && (($(wc -l < $scratch/usages) == 2))'
 check "a limit says where it is heading, and what that goes by" \
   '[[ "$(report l1 5 "{$week}")" == *"] 41% – on track for 71% based on your average usage since "*", resets in 2d 23h ("* ]]'
 check "a new session does not know them yet, whatever others know" '[[ "$(report l2 0 null)" == *"⏳ Limits not known yet – the next answer will tell"* ]]'
