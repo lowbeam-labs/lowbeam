@@ -23,6 +23,8 @@ struct LimitReadings: Equatable {
         lookedUpAt
             ?? known.values.compactMap { if case .open(_, let trend) = $0 { trend?.confirmedAt } else { nil } }.max()
     }
+    /// From this age on, in seconds, it is worth a warning how old they are.
+    var staleAfter = 1800.0
     /// What tells of them next. Nil when they are known, and when there are none that anybody tells of.
     var awaited: Source?
     /// Whether the session goes by the plan of somebody. Nil before its first answer.

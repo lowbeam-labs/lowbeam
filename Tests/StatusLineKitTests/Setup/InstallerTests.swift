@@ -342,10 +342,25 @@ final class InstallerTests {
         #expect(!said.contains { $0.contains("company") || $0.contains("does not show it") })
     }
 
-    @Test("What is turned off or is for somebody else on this Mac does not count")
+    @Test("Claude Code also takes the word for yes, and so does this")
+    func bansInWords() throws {
+        try company(#"{"allowManagedHooksOnly": "True"}"#, in: "company/managed-settings.json")
+        try install()
+        #expect(said[1].contains("has set \"allowManagedHooksOnly\""))
+        said = []
+        try company(
+            #"{"allowManagedHooksOnly": "false", "strictPluginOnlyCustomization": "true"}"#,
+            in: "company/managed-settings.json")
+        try install()
+        #expect(said[0].contains("Claude Code shows it below"))
+        #expect(said.contains { $0.contains("There is no /lowbeam here") })
+    }
+
+    @Test("What is turned off, hidden or for somebody else on this Mac does not count")
     func otherFiles() throws {
         let ban = #"{"allowManagedHooksOnly": true}"#
         try folder.write(ban, to: "company/managed-settings.d/old.json.off")
+        try folder.write(ban, to: "company/managed-settings.d/.10-hooks.json")
         try company(ban, in: "profiles/somebody/com.anthropic.claudecode.plist")
         try install()
         #expect(said[0].contains("Claude Code shows it below"))

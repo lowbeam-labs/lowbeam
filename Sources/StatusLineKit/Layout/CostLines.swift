@@ -38,7 +38,9 @@ extension StatusLayout {
     /// What the account has used this month and what it is going to be by the end of it, when nobody knows of any limits.
     /// Nil for all others.
     var usage: [Segment]? {
-        guard limits.known.isEmpty, limits.awaited == nil, arrangement.shows(.limits), let used = spending.account
+        guard limits.known.isEmpty, limits.awaited == nil, let used = spending.account,
+            // Whoever has left out the cost does not want to see it here either.
+            arrangement.shows(.limits), arrangement.shows(.cost)
         else { return nil }
         let amount = [Run(Reading.dollars(used.cost), .primary), Run(" \(name(of: used.begins))", .quiet)]
         return [Segment.label(LimitKind.icon, "Usage"), Segment(amount)] + outlook(from: used)
@@ -52,7 +54,9 @@ extension StatusLayout {
             return [Segment(.hint, after: Gauge.dash, [Run("too early for an estimate", .quiet)])]
         }
         let total = used.cost + used.cost / elapsed * (month.end.timeIntervalSince1970 - now)
-        let amount = [Run("on track for ", .quiet), Run(Reading.roundDollars(total.rounded()), .primary)]
+        // Small amounts with their cents, and never less than what is spent already.
+        let estimate = total < 10 ? Reading.dollars(total) : Reading.roundDollars(total.rounded(.up))
+        let amount = [Run("on track for ", .quiet), Run(estimate, .primary)]
         let lastDay = Reading.date(month.end - 1, calendar: calendar)
         return [
             Segment(.hint, after: Gauge.dash, amount), Segment(.resetTime, after: " ", [Run("by \(lastDay)", .quiet)]),

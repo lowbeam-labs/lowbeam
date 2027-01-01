@@ -58,7 +58,7 @@ project, the pull request and the AI upgrade are links; Terminal, the app of mac
 | `63% of $500` | a spend limit says what it comes to |
 | `Usage $310.20 this month – on track for $671 by Jan 31` | for an account without limits: what its sessions on this Mac have cost this month, and what that comes to by the end of it at your average pace, see [Plans](#plans) |
 | `runs out in 2h 26m based on your last hour` | the same at the pace of the last hour, when that is faster |
-| `API ok, limits updated 7:58 AM` | the API has answered, and that is how old the limits are; with several limits, one below the other. After half an hour it turns yellow, and after an error it turns red and says which one. Without limits, it says when the last answer came |
+| `API ok, limits updated 7:58 AM` | the API has answered, and that is how old the limits are; with several limits, one below the other. After half an hour it turns yellow, or later where they are looked up less often, and after an error it turns red and says which one. Without limits, it says when the last answer came |
 | `no answer for 20m` | Claude has been waiting for an answer of the API for much longer than usual |
 | `$12.85 this session / all sessions: $31.40 today, $86.05 since Jan 7` | what this session has cost, and what all sessions on this Mac have cost today and since the status line was installed; from the next month on it is `this month` |
 | `This session: 820K tokens/min` | everything that has gone through the models in the last five minutes, for the session and its agents, also what came from the cache |
@@ -190,6 +190,8 @@ account, so all sessions share what they hear of it, and an idle one is up to da
 its use set back, for example after a change of your plan, the lower number counts from the next answer on, if it is
 lower by three points or more: a smaller difference only means that an answer was late. Accounts that you use side by
 side with `CLAUDE_CONFIG_DIR` are kept apart. Two logins in the same folder are told apart by when their limits reset.
+Where those are [looked up](#plans), a new window can show the ones of the former login for a moment, and for ten
+minutes at most.
 
 Every limit that says when it resets has an estimate, and behind it stands what that goes by:
 
@@ -217,8 +219,8 @@ On Team and Enterprise, Claude Code [does not tell a status line of the
 limits](https://code.claude.com/docs/en/statusline#available-data). When an answer has come without any, Lowbeam asks
 for them with `/usage` in the background. That uses no model and costs nothing, but Claude Code reads all that it has
 saved in the last week for it, which can take a minute. So Lowbeam asks only after a new answer, and once for all
-sessions that sign in the same way. Then it waits ten minutes, or thirty times as long as it took, up to an hour. Limits
-of single models are only in `/usage` itself.
+sessions that sign in the same way. Then it waits ten minutes, or thirty times as long as it took. Limits of single
+models are only in `/usage` itself.
 
 `Usage` adds up the sessions of one account on this Mac since the month began, or since Lowbeam has first seen it at
 work. Another account is not in it: one with another `CLAUDE_CONFIG_DIR`, or one that you reach in another way, such as
@@ -226,7 +228,8 @@ with a key instead of a login. Two logins or two keys that you use in turn count
 as `claude -p`, is not in it either. The estimate goes by the average since then, nights and weekends included, and
 needs half a day. A spend limit that your company has set for such an account is not in it, because Claude Code does not
 tell of it. With a login, Lowbeam looks again after ten minutes, and then once an hour at most, whether there are
-limits after all. With a key or a cloud there cannot be any, so nobody asks.
+limits after all. With a key or a cloud there cannot be any, so nobody asks. When you have left out the cost, there is
+no `Usage` either.
 
 What runs in the background gets to Claude in the same way as the session that it is for: with your sign-in, with a key
 or a cloud from the environment, with the key that `apiKeyHelper` or `awsCredentialExport` prints, with the headers of

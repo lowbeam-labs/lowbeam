@@ -71,15 +71,23 @@ struct UsageDeskTests {
     }
 
     @Test(
-        "It rests for thirty times as long as it has taken, for ten minutes at least and for an hour at most",
-        arguments: [(2.0, 10.0), (20, 10), (40, 20), (90, 45), (599, 60)])
+        "It rests for thirty times as long as it has taken, and for ten minutes at least",
+        arguments: [(2.0, 10.0), (20, 10), (40, 20), (90, 45), (600, 300)])
     func rest(took: TimeInterval, minutes: Double) {
         _ = look(0, answeredAt: 0)
         update(took / 60, 13, took: took)
         _ = look(minutes - 0.1, answeredAt: 3)
         #expect(asked.times == 1)
-        _ = look(minutes, answeredAt: 3)
+        #expect(!isStale(look(minutes, answeredAt: 3), at: minutes))
         #expect(asked.times == 2)
+        // Nobody is warned of old numbers before the next look had the time to come.
+        #expect(!isStale(look(max(29, minutes + 9), answeredAt: 3), at: max(29, minutes + 9)))
+        #expect(isStale(look(max(41, minutes + 21), answeredAt: 3), at: max(41, minutes + 21)))
+    }
+
+    /// Whether it is worth a warning at a minute how old the numbers are.
+    private func isStale(_ readings: LimitReadings, at minute: Double) -> Bool {
+        (start + minute * 60).timeIntervalSince1970 - (readings.updatedAt ?? 0) >= readings.staleAfter
     }
 
     @Test("Where there are no limits it says so, and is asked once more after ten minutes and then every hour")
@@ -169,6 +177,19 @@ struct UsageDeskTests {
         update(40, 13)
         update(50, "null")
         #expect(percentage(look(50, answeredAt: 30)) == 13)
+    }
+
+    @Test("A login that may not see its limits is asked once an hour, and what was known still counts")
+    func noPermission() {
+        _ = look(0, answeredAt: 0)
+        update(0, 13)
+        for (times, minute) in [(2, 10.0), (3, 20), (4, 80), (5, 140)] {
+            _ = look(minute, answeredAt: minute)
+            #expect(asked.times == times)
+            update(minute, "null")
+            #expect(percentage(look(minute + 9.9, answeredAt: minute + 9)) == 13)
+            #expect(asked.times == times)
+        }
     }
 
     @Test("Once without a report can be a mishap, but after the second time the account has no limits any longer")

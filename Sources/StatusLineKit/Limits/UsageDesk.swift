@@ -8,7 +8,7 @@ struct UsageDesk {
         var askedAt: Date
         /// For how long nobody asks again after that.
         var rest = pace
-        /// How many times in a row it has answered without a report.
+        /// How many times in a row it has answered without telling of limits.
         var misses = 0
         /// What it has said last, by the names of the limits, and nothing where there are none. Nil before the first
         /// answer.
@@ -21,7 +21,7 @@ struct UsageDesk {
     private static let pace: TimeInterval = 600
     /// It rests for so many times as long as it has taken.
     private static let patience = 30.0
-    /// That long at most after an answer, and where there are no such limits: somebody can sign in with another account.
+    /// That long at least where there are no limits, or nobody may see them: somebody can sign in with another account.
     private static let calmPace: TimeInterval = 3600
 
     /// Has to last for as long as the longest limit.
@@ -61,10 +61,12 @@ struct UsageDesk {
             asked.askedAt = now
             isUnderway = cache.store(asked, for: key, before: ask)
         }
-        guard let limits = entry?.limits else { return LimitReadings(awaited: isUnderway ? .usage : nil) }
-        return LimitReadings(
-            known: book.readings(of: Self.byKind(limits), at: now),
-            lookedUpAt: limits.isEmpty ? nil : entry?.toldAt?.timeIntervalSince1970)
+        guard let entry, let limits = entry.limits else { return LimitReadings(awaited: isUnderway ? .usage : nil) }
+        guard !limits.isEmpty else { return LimitReadings() }
+        var readings = LimitReadings(known: book.readings(of: Self.byKind(limits), at: now))
+        readings.lookedUpAt = entry.toldAt?.timeIntervalSince1970
+        readings.staleAfter = max(readings.staleAfter, entry.rest + Self.timeout)
+        return readings
     }
 
     /// Takes what it has answered, and how many seconds that has taken.
@@ -75,16 +77,16 @@ struct UsageDesk {
         entry.rest = max(Self.pace, min(took, Self.timeout) * Self.patience)
         // When it has not answered at all, nothing is known that was not known before.
         if case .finished(succeeded: true, let output) = result {
-            entry.rest = min(entry.rest, Self.calmPace)
             let report = UsageReport(printed: Data(output))
-            entry.misses = report == nil ? entry.misses + 1 : 0
+            entry.misses = report?.limits == nil ? entry.misses + 1 : 0
             if let told = report?.limits {
                 (limits, entry.toldAt) = (told, now)
                 book.hear(told, after: former, at: now)
             } else if entry.misses > 1 {
-                // Without a report, the account has no such limits. But once can be a mishap, like a login that is just
-                // being renewed.
-                (limits, entry.rest) = ([:], Self.calmPace)
+                // Once can be a mishap, like a login that is just being renewed. Without a report, the account has no
+                // such limits.
+                entry.rest = max(entry.rest, Self.calmPace)
+                if report == nil { limits = [:] }
             }
         }
         entry.limits = Dictionary(uniqueKeysWithValues: limits.map { ($0.key.rawValue, $0.value) })

@@ -29,8 +29,8 @@ struct CompanySettings {
     /// Nil when it shows the one that the user has set.
     var ban: Ban? {
         let settings = inForce
-        if settings.contains(where: { $0[Ban.off.rawValue] as? Bool == true }) { return .off }
-        if settings.contains(where: { $0[Ban.onlyTheirs.rawValue] as? Bool == true }) { return .onlyTheirs }
+        if settings.contains(where: { Self.isOn($0[Ban.off.rawValue]) }) { return .off }
+        if settings.contains(where: { Self.isOn($0[Ban.onlyTheirs.rawValue]) }) { return .onlyTheirs }
         return settings.contains { $0[Ban.theirs.rawValue] is [String: Any] } ? .theirs : nil
     }
 
@@ -38,8 +38,13 @@ struct CompanySettings {
     var bansSkills: Bool {
         inForce.contains { settings in
             let value = settings[Self.pluginsOnly]
-            return value as? Bool == true || (value as? [String])?.contains("skills") == true
+            return Self.isOn(value) || (value as? [String])?.contains("skills") == true
         }
+    }
+
+    /// Claude Code also takes the word for it.
+    private static func isOn(_ value: Any?) -> Bool {
+        value as? Bool == true || (value as? String)?.lowercased() == "true"
     }
 
     /// The sources that count, the first one most. That is only the first which says anything, unless it says that they
@@ -50,7 +55,8 @@ struct CompanySettings {
         let profile = [profiles.appending(path: name), profiles.appending(path: "\(user)/\(name)")]
             .compactMap { NSDictionary(contentsOf: $0) as? [String: Any] }
         let parts = try? FileManager.default.contentsOfDirectory(
-            at: folder.appending(path: "managed-settings.d"), includingPropertiesForKeys: nil)
+            at: folder.appending(path: "managed-settings.d"), includingPropertiesForKeys: nil,
+            options: .skipsHiddenFiles)
         let files =
             [folder.appending(path: "managed-settings.json")]
             + (parts ?? []).filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }

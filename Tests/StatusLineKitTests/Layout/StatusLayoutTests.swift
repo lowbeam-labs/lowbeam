@@ -405,7 +405,7 @@ struct StatusLayoutTests {
     func usageOfOneAccount() throws {
         #expect(
             try usage(.init(today: 31.4, month: 310.2), account: .init(cost: 34.4)) == [
-                "⏳ Usage        $34.40 this month – on track for $74 by Jan 31 based on your average usage",
+                "⏳ Usage        $34.40 this month – on track for $75 by Jan 31 based on your average usage",
                 "💰 Cost         $1.50 this session / all sessions: $31.40 today, $310.20 this month",
             ])
         // It can have begun later than the others.
@@ -449,6 +449,39 @@ struct StatusLayoutTests {
         #expect(
             try usage(.init(today: 5, month: 5), now: 1_801_483_200)[0]
                 == "⏳ Usage        $5.00 this month – on track for $280 by Feb 28 based on your average usage")
+    }
+
+    @Test(
+        "An estimate is never lower than what is spent already, and small ones have cents",
+        arguments: [(0.1, "$0.22"), (1.45, "$3.14"), (4.62, "$9.99"), (4.63, "$11"), (310.2, "$671"), (310, "$671")])
+    func estimates(spent: Double, estimate: String) throws {
+        #expect(try usage(.init(today: 0, month: spent))[0].contains(" – on track for \(estimate) by Jan 31"))
+    }
+
+    @Test("At the end of a month, the estimate is what is spent, and not a dollar less")
+    func lastHour() throws {
+        // On January 31 at 11:59 PM.
+        #expect(
+            try usage(.init(today: 0, month: 12.45), now: 1_801_439_940)[0].contains(
+                "$12.45 this month – on track for $13"))
+    }
+
+    @Test("Whoever has left out the cost sees no dollars with the limits, and the month is always on one line")
+    func chosenLines() throws {
+        let input = try #require(StatusInput(json: Data(#"{"cost": {"total_cost_usd": 1.5}}"#.utf8)))
+        let lines = { (names: [LineName], height: Int?) in
+            var layout = StatusLayout(
+                input: input, activity: Activity(), now: Scenario.now.timeIntervalSince1970, calendar: Scenario.calendar
+            )
+            layout.spending = .init(today: 1, month: 2, account: .init(cost: 2))
+            layout.arrangement = Arrangement(lines: names, hasRightSide: false, height: height)
+            return layout.lines(columns: 200, limit: height ?? .max).map(\.text)
+        }
+        let cost = "💰 Cost         $1.50 this session / all sessions: $1.00 today"
+        #expect(lines([.limits], nil) == ["⏳ Limits       none reported – see /usage"])
+        #expect(lines([.cost], nil) == [cost + ", $2.00 this month"])
+        #expect(lines([.cost, .limits], nil)[0] == cost)
+        #expect(lines([.cost, .limits], 1) == [cost + ", $2.00 this month"])
     }
 
     @Test("Whoever has turned off the line about limits still sees the month with the cost")

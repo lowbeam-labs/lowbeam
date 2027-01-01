@@ -91,9 +91,6 @@ extension StatusLayout {
         ]
     }
 
-    /// Usage data that is older than this is worth a warning.
-    private static let staleness = 1800.0
-
     /// Whether the API answers and how fast, and how old what it has said about the limits is: for one line, or one
     /// below the other for several. It also says whether that is worth a warning.
     private func health(in lines: Int) -> (sides: [[Segment]], isWarning: Bool) {
@@ -125,7 +122,7 @@ extension StatusLayout {
             return (sides(state, nil), true)
         }
         guard let updated else { return ([[Segment([.icon("⚪"), Run("no answer yet", .quiet)])]], false) }
-        guard now - updated < Self.staleness else {
+        guard now - updated < limits.staleAfter else {
             // Only what is said about the limits can be wrong by now.
             let time = "\(Reading.duration(seconds: now - updated)) ago"
             return ([isAboutLimits ? age(time, "🟡", .state(.warning)) : age(time, "⚪", .quiet)], isAboutLimits)

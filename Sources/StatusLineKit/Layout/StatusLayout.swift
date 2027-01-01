@@ -50,7 +50,14 @@ struct StatusLayout {
         }
         // Whoever has said how many there are at most gets no more, whatever is in them.
         let room = arrangement.height == nil ? rows.count : max(1, limit - mistakes.count)
-        return (rows.prefix(room).map(\.layout) + mistakes).map { $0.line(columns: columns) }
+        rows = Array(rows.prefix(room))
+        // What has been used this month is with the cost when the line about limits has no place.
+        if !rows.contains(where: { $0.name == .limits }), let place = rows.firstIndex(where: { $0.name == .cost }) {
+            var layout = self
+            layout.arrangement.lines = [.cost]
+            rows[place].layout = arrangement.applied(to: layout.cost)
+        }
+        return (rows.map(\.layout) + mistakes).map { $0.line(columns: columns) }
     }
 
     private func layouts(of name: LineName, columns: Int) -> [LineLayout] {
