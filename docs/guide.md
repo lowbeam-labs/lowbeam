@@ -254,9 +254,16 @@ for Claude Code counts more than your own settings:
   the company has set a status line itself, Claude Code shows only that. The installer says which of these it is, and
   only an administrator of the company can change it.
 - `strictPluginOnlyCustomization` can lock skills, hooks or both. Without your skills there is no `/lowbeam`,
-  `/build-next` or `/ai-upgrade`, and `~/.claude/bin/lowbeam --choices` says how to choose in Terminal. Without your
-  hooks, Lowbeam does not hear of steps on the task list, of work in the background and of errors of the API, it counts
-  agents at work as done, and no new suggestion follows a compaction.
+  `/build-next` or `/ai-upgrade`. `~/.claude/bin/lowbeam --choices` says how to choose in Terminal, and for the other
+  two you can tell Claude in your own words: "Run `~/.claude/bin/lowbeam --idea` and plan what it says", or `--upgrade`
+  to have that explained. Without your hooks, Lowbeam does not hear of steps on the task list, of work in the
+  background and of errors of the API, it counts agents at work as done, and no new suggestion follows a compaction.
+- `/lowbeam`, `/build-next` and `/ai-upgrade` have Claude run `~/.claude/bin/lowbeam`. You allow that by typing them,
+  but Claude can ask before it turns on what costs something, and when something is settled later in the conversation.
+  When only the permission rules of the company count (`allowManagedPermissionRulesOnly`), or your own ones say so, it
+  asks every time. With the [sandbox](https://code.claude.com/docs/en/sandboxing) turned on, a choice has to be written
+  down outside of it, which Claude does in a second try. Where that is not allowed, or no command at all, make your
+  choices in Terminal. `/build-next` and `/ai-upgrade` find something without commands, too.
 - `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` lets nothing be fetched but what Claude itself needs. Then nobody asks for
   the limits on Team and Enterprise, the status line does not say what the cache has saved or what GitHub knows about a
   pull request, and there are no AI upgrades.
@@ -283,7 +290,7 @@ app:
 | What | When | Cost |
 |---|---|---|
 | a topic | at most every ten minutes in each session, while it goes on | less than 0.1 cents, so half a cent an hour |
-| a suggestion | after each compaction, once for a new project, and once for each session in a folder that is no project. As long as there is too little to go by, it is tried again, with longer and longer breaks | 10 to 17 cents |
+| a suggestion | after each compaction, whenever `/build-next` has settled one, once for a new project, and once for each session in a folder that is no project. As long as there is too little to go by, it is tried again, with longer and longer breaks | 10 to 17 cents |
 | an AI upgrade | at most every six hours in each project, and only when something is new, but at once whenever `/ai-upgrade` has settled one | 9 to 24 cents, so 3 cents an hour |
 
 So a project that you open for the first time costs 20 to 40 cents. After that, compactions decide what it comes to: a
@@ -310,9 +317,9 @@ one session alone, such as those behind `--disallowedTools`.
 
 A suggestion comes from the code of the project you work in, and keeps in mind what your own `CLAUDE.md` says. The first
 one is looked for as soon as you open a project, and a new one whenever a session is compacted: Claude Code runs the
-hook then. The old one is shown until the new one is there. When a run fails, the next one begins half an hour later at
-the earliest, then after twice as long each time. Each project has its own suggestions, and former ones are not
-repeated.
+hook then, and the old one is shown until the new one is there. One that you have built or skipped goes at once. When a
+run fails, the next one begins half an hour later at the earliest, then after twice as long each time. Each project has
+its own suggestions, and former ones are not repeated.
 
 A project that was just created has no code to go by. There it comes from what you tell Claude, starting with your first
 message, and goes one step beyond what you ask for.
@@ -338,7 +345,9 @@ whole disks, and hidden folders. Nothing in them is read. A session there has a 
 nothing but the conversation. A project in one of them is one.
 
 - `/build-next` takes the suggestion that is shown and comes back with a plan for it. What you type after it is taken
-  into account: `/build-next only for saved places`.
+  into account: `/build-next only for saved places`. Once it is built, the line looks for the next one, and
+  `/build-next no` skips it. While one is being written, Claude waits up to 90 seconds for it. Where there is none, also
+  because suggestions are turned off, it looks for an idea itself, in your session.
 - `~/.claude/bin/lowbeam --suggest` writes a new one now, for the project whose folder you are in. Outside git, that has
   to be the top folder of the project.
 - `codebases` in the [folder with your data](../README.md#your-data) has one file per project, the newest suggestion
@@ -365,7 +374,8 @@ six hours but at once when you have settled the last find, and it costs nothing 
 
 - `/ai-upgrade` explains the find: what it is, what it costs and what it can do on your Mac. It sets it up once you
   agree, and then the line looks for the next one. `/ai-upgrade no` skips it. Either way it is not brought up again in
-  any project.
+  any project. Where there is none, also because upgrades are turned off, Claude reads what is new in Claude Code and
+  chooses something itself, unless nobody may fetch the lists.
 - `~/.claude/bin/lowbeam --scout` looks now, for the project whose folder you are in. Outside git, that has to be the
   top folder of the project.
 

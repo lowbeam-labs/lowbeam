@@ -104,6 +104,7 @@ final class InstallerTests {
             said.contains(
                 "Claude can also say what a session is about, what to build next and which news would help. That costs some "
                     + "cents an hour, and more in a new project. To start it, type /lowbeam turn on the ideas"))
+        #expect(said.contains { $0.contains("type /build-next") && $0.contains("/ai-upgrade") })
         #expect(!said.contains(Self.comesBack))
         said = []
         // Once more, and nothing is different.
@@ -254,7 +255,7 @@ final class InstallerTests {
         installer.isAdministrator = true
         #expect(throws: Installer.Failure.isForEverybody) { try installer.install(from: url("package")) }
         #expect(files().isEmpty && questions == 0)
-        #expect(Installer.words(for: Installer.Failure.isForEverybody).contains("without sudo"))
+        #expect(Installer.Failure.isForEverybody.words.contains("without sudo"))
     }
 
     @Test("Whoever has turned off all hooks is told why there is nothing to see")
@@ -327,6 +328,7 @@ final class InstallerTests {
                 #expect(said[0].contains(" is installed. Claude Code shows it below"))
                 #expect(said.count { $0.contains("~/.claude/bin/lowbeam --choices") } == (isBan ? 2 : 0))
                 #expect(said.contains { $0.contains("type /lowbeam") } == !isBan)
+                #expect(said.contains { $0.contains("type /build-next") } == !isBan)
             }
         }
     }
@@ -563,7 +565,7 @@ final class InstallerTests {
             try permissions(0o555)
             defer { try? permissions(0o755) }
             let failure = #expect(throws: Installer.Failure.self) { try installer().uninstall() }
-            #expect(failure.map { Installer.words(for: $0).contains(path) } == true)
+            #expect(failure?.words.contains(path) == true)
             #expect(files() == before && text("home/.claude/settings.json") == settings)
         }
     }
@@ -703,6 +705,6 @@ final class InstallerTests {
     @Test("What goes wrong in the system is told in its own words")
     func words() {
         let other = CocoaError(.fileWriteNoPermission, userInfo: [NSFilePathErrorKey: "/a/settings.json"])
-        #expect(Installer.words(for: other) == other.localizedDescription)
+        #expect(other.words == other.localizedDescription)
     }
 }

@@ -3,7 +3,7 @@ import Foundation
 /// Looks for the one thing from the world of AI that would help most in a codebase. Claude chooses it from lists of
 /// what there is, and nothing is shown that is not in them.
 package struct UpgradeScout {
-    package enum Failure: String, Error, CustomStringConvertible {
+    package enum Failure: String, OwnFailure {
         case alreadyLooking = "Somebody is looking for an AI upgrade right now."
         case noLists = "The lists of what is new cannot be had. Is this Mac online?"
         case noAnswer = "Claude Code gave no answer. To see why, run: claude --print hello"
@@ -47,7 +47,7 @@ package struct UpgradeScout {
     package func look(byHand: Bool) throws -> String {
         let find: UpgradeLog.Find?
         do {
-            find = try FolderLock.holding(log.folder, attempts: 100) {
+            find = try FolderLock.holding(log.folder, patience: .milliseconds(200)) {
                 guard byHand || log.isDue(now: now()) else {
                     guard let current = log.current(at: now()) else { throw Failure.tooSoon }
                     return current

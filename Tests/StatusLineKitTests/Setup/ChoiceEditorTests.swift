@@ -97,7 +97,7 @@ struct ChoiceEditorTests {
             ("colors", ##"{"good": "#4C8DFF",}"##, "has to name colors"),
         ] {
             let failure = #expect(throws: ChoiceEditor.Failure.self) { try editor.set(name, to: value) }
-            #expect(failure.map { Installer.words(for: $0).contains(words) } == true)
+            #expect(failure?.words.contains(words) == true)
         }
         #expect(throws: ChoiceEditor.Failure.noSuchChoice("x")) { try editor.reset(["icons", "x"]) }
         #expect(text == nil)

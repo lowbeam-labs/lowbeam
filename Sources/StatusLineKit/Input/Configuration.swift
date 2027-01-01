@@ -3,7 +3,7 @@ import Foundation
 /// The choices in config.json. One that is missing is as usual, and so is one that makes no sense, which the user hears
 /// of.
 struct Configuration: Equatable {
-    package enum Failure: String, Error, CustomStringConvertible {
+    package enum Failure: String, OwnFailure {
         case isDamaged = """
             ~/Library/Application Support/lowbeam/config.json is not valid JSON, so nothing in it counts. \
             Often a comma or a quotation mark is missing, or there is one too many.
@@ -118,7 +118,8 @@ extension Configuration {
     }
 
     private mutating func model(_ key: String, in root: JSONObject) -> String? {
-        guard let model = root.text(key) else {
+        // It becomes an argument of Claude Code.
+        guard let model = root.text(key), !model.hasPrefix("-"), !model.contains(where: \.isWhitespace) else {
             mistakes.append("\"\(key)\" has to be a model, such as \"haiku\", or \"off\"")
             return nil
         }

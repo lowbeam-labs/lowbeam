@@ -69,6 +69,17 @@ struct RequestBookTests {
         #expect(ask(at: 1300) == (.underway(request(at: 1300, count: 2)), true))
     }
 
+    @Test("When a session has last asked is known for each project, in every window")
+    func lastRequest() {
+        _ = ask(at: 0)
+        _ = ask("/b", at: 600)
+        let other = RequestBook(cache: book.cache, name: "asked", process: 8)
+        for book in [book, other] {
+            #expect(["/a", "/b", "/c"].map { book.lastRequest(for: $0, in: "s") } == [start, start + 600, nil])
+        }
+        #expect(book.lastRequest(for: "/a", in: "t") == nil)
+    }
+
     @Test("Each kind of request has pages of its own")
     func names() {
         _ = ask(at: 0)

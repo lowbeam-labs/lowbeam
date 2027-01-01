@@ -3,29 +3,29 @@ import Foundation
 /// The ledger on disk, shared by every session. They take turns.
 struct CostLedgerFile {
     let folder: URL
-    /// How often a look tries to get its turn, a millisecond apart, before it only reads.
-    var patience = 20
+    /// How long a look tries to get its turn before it only reads.
+    var patience: Duration = .milliseconds(30)
 
     private var file: URL { folder.appending(path: "costs.json") }
 
     /// Nothing is lost when a session only reads: its next look sees the same growth.
     func record(_ look: CostLedger.Look, on day: CostLedger.Day) -> CostLedger.Totals {
         let ledger =
-            changing(CostLedger(firstDay: day, at: look.time), attempts: patience) { $0.record(look, on: day) }
+            changing(CostLedger(firstDay: day, at: look.time), patience) { $0.record(look, on: day) }
             ?? (try? load())
         return ledger?.totals(on: day, of: look.account) ?? CostLedger.Totals()
     }
 
     /// `time` is in seconds since 1970.
     func add(_ cost: Double, on day: CostLedger.Day, at time: Double, for account: String? = nil) {
-        _ = changing(CostLedger(firstDay: day, at: time), attempts: 5000) { $0.add(cost, on: day, for: account) }
+        _ = changing(CostLedger(firstDay: day, at: time), .seconds(10)) { $0.add(cost, on: day, for: account) }
     }
 
     /// Changes the ledger, or the new one where there is none yet.
     private func changing(
-        _ new: CostLedger, attempts: Int, _ change: (inout CostLedger) -> Void
+        _ new: CostLedger, _ patience: Duration, _ change: (inout CostLedger) -> Void
     ) -> CostLedger? {
-        try? FolderLock.holding(folder, attempts: attempts) {
+        try? FolderLock.holding(folder, patience: patience) {
             let saved = try load()
             var ledger = saved ?? new
             change(&ledger)

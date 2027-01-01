@@ -819,7 +819,7 @@ struct ActivityDeskTests {
         try write([Talk.compaction(at: 1), Talk.compaction(at: 2)])
         let size = UInt64(try Data(contentsOf: URL(filePath: talk)).count)
         let folder = desk.cache.folder(for: "history\ns")
-        _ = try FolderLock.holding(folder, attempts: 1) { desk.readHistory(of: "s", in: talk, before: size) }
+        _ = try FolderLock.holding(folder) { desk.readHistory(of: "s", in: talk, before: size) }
         #expect(try FileManager.default.contentsOfDirectory(atPath: desk.cache.folder.path).count == 1)
         desk.readHistory(of: "s", in: talk, before: size)
         #expect(try FileManager.default.contentsOfDirectory(atPath: desk.cache.folder.path).count == 2)

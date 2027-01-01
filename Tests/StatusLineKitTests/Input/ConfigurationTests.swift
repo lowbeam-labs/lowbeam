@@ -66,6 +66,8 @@ struct ConfigurationTests {
             (#"{"colors": {"good": 1}}"#, #"the color for "good" has to be like #4C8DFF"#),
             (#"{"suggestions": 1}"#, #""suggestions" has to be a model, such as "haiku", or "off""#),
             (#"{"topics": null}"#, #""topics" has to be a model, such as "haiku", or "off""#),
+            (#"{"upgrades": "--print"}"#, #""upgrades" has to be a model, such as "haiku", or "off""#),
+            (#"{"topics": "haiku sonnet"}"#, #""topics" has to be a model, such as "haiku", or "off""#),
             (#"{"repoNames": []}"#, #""repoNames" has to name repositories and names for them"#),
         ] { #expect(configuration(json) == Configuration(mistakes: [mistake])) }
         let some = configuration(

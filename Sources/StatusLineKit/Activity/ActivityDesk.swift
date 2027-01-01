@@ -204,7 +204,7 @@ struct ActivityDesk {
     /// Reads the first part of a conversation, for the next look. Only one at a time does that for a session: it goes
     /// on when somebody has asked for more in the meantime, and whoever was started for that ends.
     func readHistory(of session: String, in file: String, before end: UInt64) {
-        _ = try? FolderLock.holding(cache.folder(for: historyKey(session)), attempts: 1000) {
+        _ = try? FolderLock.holding(cache.folder(for: historyKey(session)), patience: .seconds(2)) {
             var end = end
             while extendHistory(of: session, in: file, to: end), let later = question(of: session)?.end,
                 later > end

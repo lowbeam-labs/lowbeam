@@ -3,21 +3,27 @@ import Foundation
 /// Knows what to say about the one thing from the world of AI that would help most here, and has it looked for when a
 /// session is opened or goes on, as often as a find stands.
 package struct UpgradeDesk {
-    package enum Failure: String, Error, CustomStringConvertible {
+    package enum Failure: String, OwnFailure {
         case isOffline = """
             AI upgrades come from public pages, and with CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC nobody may fetch them.
             """
         case isTurnedOff = """
-            AI upgrades are turned off. To turn them on, name a model for them in \
-            ~/Library/Application Support/lowbeam/config.json, such as {"upgrades": "sonnet"}
+            AI upgrades are turned off. To turn them on, type /lowbeam turn on the ideas in Claude Code, or run \
+            ~/.claude/bin/lowbeam --set upgrades sonnet
             """
         case isLooking = "An AI upgrade is being looked for right now, and the status line shows it when it is there."
         case hasFailed = """
             The last look for an AI upgrade failed, and another one follows by itself. To see what is wrong, run this in \
             the folder of the project: ~/.claude/bin/lowbeam --scout
             """
-        case noneYet = "There is no AI upgrade yet. One is looked for when a session is opened or goes on."
+        case noneYet = """
+            There is no AI upgrade yet. One is looked for once the line "AI upgrade" is shown in a session here.
+            """
         case isSettled = "This one is settled already. The status line looks for the next one."
+        case isAnother = """
+            The status line has one by now, and that stays. If that is the one that the user means, ask for it first, \
+            without "settled".
+            """
 
         package var description: String { rawValue }
     }
@@ -26,7 +32,7 @@ package struct UpgradeDesk {
     private struct Report: Codable {
         /// The path of the log.
         var log: String
-        /// The ID of the entry in the lists.
+        /// The ID of the entry in the lists. Empty when there was none.
         var id: String
     }
 
@@ -61,7 +67,7 @@ package struct UpgradeDesk {
             states[index] = logs[index].state
         }
         let outcome = (isPayerKnown ? input.session : nil).map { session in
-            RequestBook(cache: cache, name: "scouted", process: process).ask(
+            book.ask(
                 for: codebase?.root, in: session, tokens: input.contextTokens, lastWord: states[0].look?.at, now: now,
                 ifDue: { last in
                     !logs[0].isBeingWritten
@@ -96,15 +102,30 @@ package struct UpgradeDesk {
     }
 
     /// What a session shows, with everything that is known about it. Whatever is said about it next is about this one.
-    package func report(of session: String?, in directory: String, now: Date = Date()) throws -> String {
-        let log = shown(in: session, directory, at: now)
-        guard let find = log.current(at: now) else { throw reason(in: directory) }
-        if let session {
-            cache.store(Report(log: log.folder.path, id: find.item.id), for: key("explained", session))
+    /// Where there is none, it is worth waiting for one that is on its way, which `announce` can tell the user.
+    package func report(
+        of session: String?, in directory: String, now: @autoclosure () -> Date = Date(), patience: Duration = .zero,
+        announce: () -> Void = {}
+    ) throws -> String {
+        let root = Codebase(around: directory, home: home)?.root
+        let logs = logs(around: directory)
+        Waiting.wait(patience, announce: announce) {
+            guard shown(in: session, directory, at: now()).current(at: now()) == nil else { return false }
+            if logs.contains(where: \.isBeingWritten) { return true }
+            return session.flatMap { book.lastRequest(for: root, in: $0) }.map {
+                RequestBook.isStarting(since: $0, lastWord: logs.compactMap { $0.look?.at }.max(), now: now())
+            } ?? false
         }
+        let log = shown(in: session, directory, at: now())
+        let current = log.current(at: now())
+        // None counts as well: what comes later is not what the session was told about.
+        if let session {
+            cache.store(Report(log: log.folder.path, id: current?.item.id ?? ""), for: key("explained", session))
+        }
+        guard let find = current else { throw reason(in: logs) }
         let day = find.item.date.map { ", " + $0.formatted(.iso8601.year().month().day()) } ?? ""
         let installs = find.item.installs.map { ", \(Reading.count($0)) installs" } ?? ""
-        var lines = [find.text]
+        var lines = ["AI upgrade: \(find.text)"]
         if !find.why.isEmpty { lines.append("Why here: \(find.why)") }
         lines.append("Proof, from \(find.item.source)\(day)\(installs): \(find.item.text)")
         if let link = find.item.link.flatMap({ Link($0) }) { lines.append("Page: \(link.address)") }
@@ -113,9 +134,13 @@ package struct UpgradeDesk {
     }
 
     /// Makes room for the next one, which is looked for as soon as the session goes on. The one that the session was
-    /// told about does not come back, here or in any other project.
-    package func settle(_ session: String, in directory: String, now: Date = Date()) throws {
+    /// told about does not come back, here or in any other project. Says what the status line does now: it can show
+    /// another one by then.
+    package func settle(_ session: String, in directory: String, now: Date = Date()) throws -> String {
         let report: Report? = cache.value(for: key("explained", session))
+        if report?.id.isEmpty == true, shown(in: session, directory, at: now).current(at: now) != nil {
+            throw Failure.isAnother
+        }
         let log =
             report.map { UpgradeLog(folder: URL(filePath: $0.log, directoryHint: .isDirectory)) }
             ?? shown(in: session, directory, at: now)
@@ -125,11 +150,19 @@ package struct UpgradeDesk {
         guard !find.isSettled else { throw Failure.isSettled }
         try settled.add(find)
         try log.settle(id)
+        return shown(in: session, directory, at: now).current(at: now) == nil
+            ? "Settled. The status line looks for the next one." : "Settled. The status line shows another one by now."
     }
 
-    /// Why there is none, neither for the codebase around a directory nor for the setup in general.
-    private func reason(in directory: String) -> Failure {
-        let logs = [Codebase(around: directory, home: home).map(log), general].compactMap(\.self)
+    private var book: RequestBook { RequestBook(cache: cache, name: "scouted", process: process) }
+
+    /// The one for the codebase around a directory, if there is any, and the one for the setup in general.
+    private func logs(around directory: String) -> [UpgradeLog] {
+        [Codebase(around: directory, home: home).map(log), general].compactMap(\.self)
+    }
+
+    /// Why there is none in any of them.
+    private func reason(in logs: [UpgradeLog]) -> Failure {
         if logs.contains(where: \.isBeingWritten) { return .isLooking }
         return logs.contains { $0.look?.failures ?? 0 > 0 } ? .hasFailed : .noneYet
     }

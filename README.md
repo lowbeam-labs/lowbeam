@@ -40,7 +40,7 @@ shows you
 - **when it is time to compact**: how much room is left, how fast it fills up, and what the cache saves you;
 - **what all your sessions do together**: how many are open and at work, and what they cost today and this month;
 - **what to do next**: what is worth building next in this codebase, and the one new thing from the world of AI that
-  would help most with it.
+  would help most with it. [Two commands](#what-to-do-next) make a plan of the first and set up the second.
 
 Whatever you would rather have another way, [say so in your own words](#make-it-yours): which lines there are, in which
 order, with which colors.
@@ -84,6 +84,22 @@ something of yours has the name of one of these files, the installer says so and
 GitHub builds every release from the code that you see here and signs a proof of that: `gh attestation verify
 lowbeam.zip --repo lowbeam-labs/lowbeam`. The program is not notarized by Apple, so macOS does not let you open it by
 hand after a download with a browser. The installer makes a copy of it that starts.
+
+## What to do next
+
+The last two lines say what is worth building next in the project that you work in, and which news from the world of AI
+would help most with it. Two commands in Claude Code go on from there:
+
+| You type | What happens |
+|---|---|
+| `/build-next` | Claude makes sure that the idea is not there yet, and plans it: what your users get, the smallest version worth shipping, which files change, and how each change is tested. It builds nothing before you agree |
+| `/build-next only for saved places` | the same, with what you have to say about it |
+| `/build-next no` | the line looks for another idea, and this one does not come back. Claude has it do the same once an idea is built |
+| `/ai-upgrade` | Claude checks the news and explains it: what gets better here, what it costs, what it can do on your Mac, and how to undo it. It sets nothing up before you agree |
+| `/ai-upgrade no` | the line looks for something else, and this one does not come back in any project |
+
+Both work without these lines, too, for example when you have said no to the ideas. Then Claude looks for something once
+you type the command.
 
 ## Make it yours
 

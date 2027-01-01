@@ -161,7 +161,7 @@ struct SuggesterTests {
 
     @Test("While one suggestion is being written, nobody asks for another")
     func onlyOneAtATime() throws {
-        _ = try FolderLock.holding(suggester.log.folder, attempts: 1) {
+        _ = try FolderLock.holding(suggester.log.folder) {
             #expect(throws: Suggester.Failure.alreadyAsked) { try suggester.suggest() }
         }
         #expect(claude.commands.isEmpty)

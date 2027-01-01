@@ -17,10 +17,20 @@ func fail(_ message: String, status: Int32) -> Never {
     exit(status)
 }
 
-/// Does something with files of the user, and says what has gone wrong.
+/// Does something for the user, or says what has gone wrong.
 func attempt(_ body: () throws -> Void) {
-    do { try body() } catch { fail(Installer.words(for: error), status: EXIT_FAILURE) }
+    do { try body() } catch { fail(error.words, status: EXIT_FAILURE) }
 }
+
+/// Says what somebody asks for. Why there is none is an answer, too, and nothing that has gone wrong.
+func answer(_ body: () throws -> String) {
+    attempt {
+        do { show(try body() + "\n") } catch let reason as any OwnFailure { show("\(reason)\n") }
+    }
+}
+
+/// How long somebody who asks for it waits for what is on its way. Claude Code gives a command two minutes.
+let patience: Duration = .seconds(90)
 
 SearchPath.leaveOutRelativeFolders()
 
@@ -76,50 +86,46 @@ case "--reset":
 case "--effort":
     show(StartEffort.live().level(for: Array(CommandLine.arguments.dropFirst(2))) + "\n")
 case "--idea":
-    do {
+    answer {
+        let arguments = Array(CommandLine.arguments.dropFirst(2))
+        let directory = FileManager.default.currentDirectoryPath
         let desk = try SuggestionDesk.live()
-        let session = CommandLine.arguments.dropFirst(2).first
-        show(try desk.newest(of: session, in: FileManager.default.currentDirectoryPath) + "\n")
-    } catch {
-        // Whoever asks for it is told why there is none.
-        show("\(error)\n")
+        guard let session = arguments.first, arguments.dropFirst().first == "settled" else {
+            // Without the name of the line, Claude can take the sentence for something else.
+            return try "Build next: "
+                + desk.newest(of: arguments.first, in: directory, patience: patience, announce: askForPatience)
+        }
+        try desk.settle(session, in: directory)
+        return "Settled. The status line looks for the next one."
     }
 case "--scout":
-    do {
+    attempt {
         // The status line names the session; whoever types this by hand wants a new find.
         let reference = SessionReference(arguments: CommandLine.arguments.dropFirst(2))
         let scout = try UpgradeScout.live(for: reference)
         askForPatience()
         show(try scout.look(byHand: reference.isEmpty) + "\n")
-    } catch {
-        fail("\(error)", status: EXIT_FAILURE)
     }
 case "--upgrade":
-    let arguments = Array(CommandLine.arguments.dropFirst(2))
-    let directory = FileManager.default.currentDirectoryPath
-    do {
+    answer {
+        let arguments = Array(CommandLine.arguments.dropFirst(2))
+        let directory = FileManager.default.currentDirectoryPath
         let desk = try UpgradeDesk.live()
-        if let session = arguments.first, arguments.dropFirst().first == "settled" {
-            try desk.settle(session, in: directory)
-            show("Settled. The status line looks for the next one.\n")
-        } else {
-            show(try desk.report(of: arguments.first, in: directory) + "\n")
+        guard let session = arguments.first, arguments.dropFirst().first == "settled" else {
+            return try desk.report(
+                of: arguments.first, in: directory, patience: patience, announce: askForPatience)
         }
-    } catch {
-        // Whoever asks for it is told why there is none.
-        show("\(error)\n")
+        return try desk.settle(session, in: directory)
     }
 case "--topic" where CommandLine.arguments.count == 5:
     let reference = SessionReference(arguments: CommandLine.arguments.dropFirst(2))
     TopicFinder.live(for: reference)?.find(reference)
 case "--suggest":
-    do {
+    attempt {
         let reference = SessionReference(arguments: CommandLine.arguments.dropFirst(2))
         let suggester = try Suggester.live(for: reference)
         askForPatience()
         show(try suggester.suggest() + "\n")
-    } catch {
-        fail("\(error)", status: EXIT_FAILURE)
     }
 default:
     let usage = """
@@ -145,7 +151,9 @@ default:
                lowbeam --suggest [ID FILE FOLDER]
                                            finds out what is worth building next in this codebase or, where there is no
                                            code, in the session with this conversation that was started there
-               lowbeam --idea [ID]         what it found last, or what the session with this ID shows
+               lowbeam --idea [ID [settled]]
+                                           what it found last, or what the session with this ID shows, or makes room for
+                                           the next one
                lowbeam --scout [ID FILE FOLDER]
                                            looks for what would help most here from the world of AI
                lowbeam --upgrade [ID [settled]]

@@ -90,7 +90,7 @@ open() { # open <session> <directory> : a session that has not got an answer yet
   }" | lowbeam
 }
 say() { print -r -- "{\"type\": \"user\", \"message\": {\"content\": \"$2\"}}" >> $scratch/$1.jsonl; } # say <session> <text>
-idea() { (cd $1 && lowbeam --idea $2); } # idea <directory> [session]
+idea() { (cd $1 && lowbeam --idea $2) | sed 's/^Build next: idea/idea/'; } # idea <directory> [session]
 count() { ls $runs | wc -l; }
 sum() { shasum < $1; }
 soon() { # soon <condition> : it holds within thirty seconds, longer than anything here may take in the background
@@ -114,6 +114,7 @@ compact $scratch/app ', "agent_id": "a"'; compact $scratch/plain; print '{' | lo
 check "a subagent, a folder outside a repository, broken and empty input bring none" '(($(count) == 3))'
 touch $scratch/broken; compact $scratch/app; idle
 check "a run that fails leaves the last idea in place" '(($(count) == 4)) && [[ "$(idea $scratch/app)" == "idea 2" ]]'
+check "  and /build-next gets it with the name of its line" '[[ "$(cd $scratch/app && lowbeam --idea)" == "Build next: idea 2" ]]'
 repeat 5 { refresh first $scratch/new max > /dev/null; idle }; rm $scratch/broken
 refresh second $scratch/new max > /dev/null; idle
 check "what has failed is not paid for again, in this session or in the next one" \
@@ -177,6 +178,15 @@ soon '[[ "$(ps -o state= -p $late)" == T* ]]'; (cd $scratch/app && lowbeam --sug
 soon '! kill -CONT $late 2> /dev/null'
 check "a run that is late does not pay for the same again" \
   '(($(count) == number + 1)) && grep -q "has just been written" $scratch/late'
+mkdir -p $scratch/wait/.git; print > $scratch/wait/main.py; print 2 > $scratch/slow; number=$(count)
+open waits $scratch/wait > /dev/null; soon '(($(count) > number))'
+check "whoever asks for the first one while it is being written gets it as soon as it is there" \
+  '[[ "$(idea $scratch/wait)" == "idea $((number))" ]]'
+rm $scratch/slow; refresh waits $scratch/wait max > /dev/null
+check "one that is built or not wanted makes room" \
+  '[[ "$(lowbeam --idea waits settled)" == "Settled."* && "$(refresh waits $scratch/wait max)" == *"finding an idea…"* ]]'
+check "  for the next one, and whoever looks for that knows it" \
+  'soon "[[ \"\$(refresh waits $scratch/wait max)\" == *\"Build next idea $((number + 1))\"* ]]" && grep -q "idea $((number))$" $runs/$((number + 1))'
 idle; total=$(count)
 print '{}' > $data/config.json; compact $scratch/app
 check "without a model for them there are none" 'idle && (($(count) == total)) && [[ "$(refresh s $scratch/app max)" != *"Build next"* ]]'
@@ -464,6 +474,10 @@ check "  and whoever looks knows the setup and the rules, and can read only the 
 check "  /ai-upgrade gets the proof" '[[ "$(upgrade u)" == *"Why here: because"*"Proof, from Notes"*"thing1 is here"*"https://example.com/"* ]]'
 refresh u $scratch/app max > /dev/null; refresh other $scratch/app max > /dev/null; idle
 check "nobody looks again before it is time" '(($(looks) == 1))'
+upgrade u > /dev/null; chmod 500 $data/settled 2> /dev/null || { mkdir $data/settled; chmod 500 $data/settled }
+words=$(HOME=$home $home/.claude/bin/lowbeam --upgrade u settled 2>&1); code=$?
+check "what cannot be written down has gone wrong, and is said in plain words" \
+  '((code == 1)) && [[ $words == *settled* && $words != *Domain* ]] && chmod 700 $data/settled'
 check "one that is settled makes room" '[[ "$(upgrade u settled)" == "Settled."* && "$(refresh u $scratch/app max)" == *"finding an upgrade…"* ]]'
 check "  for the next one" 'soon "[[ \"\$(refresh u $scratch/app max)\" == *\"AI upgrade thing2 helps\"* ]]"'
 upgrade u > /dev/null; upgrade u settled > /dev/null; print '{"id": "beef", "name": "thing9", "suggestion": "thing9 helps", "why": ""}' > $scratch/answer

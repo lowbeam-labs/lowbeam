@@ -2,7 +2,7 @@ import Foundation
 
 /// Changes config.json for whoever says in a command what they want, and never to something that makes no sense.
 package struct ChoiceEditor {
-    package enum Failure: Error, Equatable, CustomStringConvertible {
+    package enum Failure: OwnFailure, Equatable {
         case noSuchChoice(String)
         /// What is wrong, and what it can be.
         case makesNoSense(mistake: String, meaning: String)
@@ -27,7 +27,7 @@ package struct ChoiceEditor {
             text = try read(UserFile(file))
         } catch {
             return """
-                \(Installer.words(for: error))
+                \(error.words)
                 When it is right again, everything in it counts. \(OwnSettings.program) --reset makes everything look as \
                 usual instead, and keeps a copy of the file as it is.
 

@@ -11,7 +11,7 @@ package struct Installer {
         case highestEffort = "--highest-effort"
     }
 
-    package enum Failure: Error, Equatable, CustomStringConvertible {
+    package enum Failure: OwnFailure, Equatable {
         case isForEverybody
         case isNoPath(String)
         case noClaudeCode
@@ -41,7 +41,8 @@ package struct Installer {
                 "\(file.path) was left alone, because Claude Code could not read it either: it is not valid JSON, or its "
                     + "hooks are in another form. Often a comma or a quotation mark is missing, or there is one too many."
             case .isProtected(let file):
-                "\(file.path) cannot be changed, so nothing was installed or removed. Maybe another program makes that file."
+                "\(file.path) cannot be changed from here, so everything is as it was. Maybe another program makes that "
+                    + "file. If this runs in a sandbox, run it in Terminal instead."
             case .isInTheWay(let file):
                 "\(file.path) has the name of a part of Lowbeam and is something else, so nothing was installed. Move it "
                     + "or give it another name, and run this again."
@@ -59,8 +60,8 @@ package struct Installer {
     /// Older ones ignore all settings when they do not know one of the hooks, or count the context in another way.
     static let oldestClaudeCode = "2.1.336"
     private static let skills = ["lowbeam", "build-next", "ai-upgrade"]
-    /// For so many milliseconds it waits for another installer.
-    private static let patience = 60_000
+    /// How long it waits for another installer.
+    private static let patience: Duration = .seconds(60)
     private static let startLine = "[[ -r ~/.claude/bin/claude.zsh ]] && source ~/.claude/bin/claude.zsh"
     private static let startNote = """
 
@@ -99,14 +100,6 @@ package struct Installer {
     var now: Date
     var say: (String) -> Void
 
-    /// What to tell the user about an error of this program, or of macOS.
-    package static func words(for error: any Error) -> String {
-        switch error {
-        case is Failure, is Configuration.Failure, is ChoiceEditor.Failure: "\(error)"
-        default: error.localizedDescription
-        }
-    }
-
     // MARK: Installing
 
     /// `package` is the folder with everything that belongs to the program. Before anything changes, it is clear that
@@ -124,7 +117,7 @@ package struct Installer {
     /// later.
     private func takingTurns(_ body: () throws -> Void) throws {
         let folder = data.deletingLastPathComponent()
-        guard try FolderLock.holding(folder, attempts: Self.patience, body) != nil else { throw Failure.isBusy }
+        guard try FolderLock.holding(folder, patience: Self.patience, body) != nil else { throw Failure.isBusy }
     }
 
     private func place(from package: URL, with options: Set<Option>) throws {
@@ -195,6 +188,11 @@ package struct Installer {
         if former != nil { say("The status line that you had before comes back when you remove this one.") }
         let hasSkills = !company.bansSkills
         sayWhatClaudeSays(by: choices, hasSkills: hasSkills)
+        if hasSkills {
+            say(
+                "In Claude Code, type /build-next to get a plan for what to build next, and /ai-upgrade to have the news "
+                    + "that would help most explained and set up.")
+        }
         say(
             hasSkills
                 ? "To change what you see, type /lowbeam in Claude Code and say how you want it."

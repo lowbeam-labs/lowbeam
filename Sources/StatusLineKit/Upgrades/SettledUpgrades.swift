@@ -14,8 +14,8 @@ struct SettledUpgrades {
 
     /// Nobody else holds it for longer than a moment.
     let folder: URL
-    /// How often somebody tries to get it, a millisecond apart.
-    var patience = 5000
+    /// How long somebody tries to get it.
+    var patience: Duration = .seconds(10)
 
     /// The newest last.
     var entries: [Entry] {
@@ -25,7 +25,7 @@ struct SettledUpgrades {
     func contains(_ find: UpgradeLog.Find) -> Bool { entries.contains { $0.id == find.item.id } }
 
     func add(_ find: UpgradeLog.Find) throws {
-        let isAdded: Void? = try FolderLock.holding(folder, attempts: patience) {
+        let isAdded: Void? = try FolderLock.holding(folder, patience: patience) {
             let others = entries.filter { $0.id != find.item.id }
             let entries = (others + [Entry(id: find.item.id, text: find.text)]).suffix(Self.capacity)
             try JSONEncoder().encode(Array(entries)).writeWhole(to: file)

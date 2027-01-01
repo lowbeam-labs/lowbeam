@@ -9,7 +9,7 @@ struct SettledUpgradesTests {
 
     init() throws {
         temporary = try TemporaryFolder()
-        settled = SettledUpgrades(folder: temporary.url.appending(path: "settled"), patience: 50)
+        settled = SettledUpgrades(folder: temporary.url.appending(path: "settled"), patience: .milliseconds(50))
     }
 
     @Test("Each is there once, and the last two hundred are kept")
@@ -25,7 +25,7 @@ struct SettledUpgradesTests {
 
     @Test("Whoever cannot write it down says so")
     func unwritable() throws {
-        _ = try FolderLock.holding(settled.folder, attempts: 1) {
+        _ = try FolderLock.holding(settled.folder) {
             #expect(throws: POSIXError.self) { try settled.add(.number(1)) }
         }
         #expect(throws: (any Error).self) { try SettledUpgrades(folder: URL(filePath: "/dev/null/x")).add(.number(1)) }

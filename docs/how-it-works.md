@@ -43,9 +43,9 @@ a budget, and at most it can read the files of the project that [nobody has forb
 somebody ends the program, with Ctrl-C or as Claude Code does it with a refresh that comes too late, whatever it waits
 for ends with it.
 
-`/lowbeam`, `/build-next` and `/ai-upgrade` are skills, texts that tell Claude what to do; they ask the program for what
-can be chosen or what the line shows. And after `install.sh --highest-effort`, `claude` in the terminal is a shell
-function that asks it for the effort level to start with.
+`/lowbeam`, `/build-next` and `/ai-upgrade` are skills, texts that tell Claude what to do: first of all, to ask the
+program what can be chosen or what the line shows. And after `install.sh --highest-effort`, `claude` in the terminal is
+a shell function that asks it for the effort level to start with.
 
 | Folder in `Sources/StatusLineKit` | What is in it |
 |---|---|

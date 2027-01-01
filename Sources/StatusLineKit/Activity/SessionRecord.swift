@@ -222,7 +222,7 @@ struct SessionRecord {
         var first = State()
         first.take(event, at: time.timeIntervalSince1970, in: process)
         guard !first.isBlank || FileManager.default.fileExists(atPath: folder.path) else { return }
-        _ = try? FolderLock.holding(folder, attempts: 4000) {
+        _ = try? FolderLock.holding(folder, patience: .seconds(8)) {
             let former = state(of: event.session)
             var state = former
             state.take(event, at: time.timeIntervalSince1970, in: process, start: start, asleep: asleep())
