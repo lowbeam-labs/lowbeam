@@ -6,7 +6,7 @@ disable-model-invocation: true
 allowed-tools: Bash(~/.claude/bin/lowbeam --upgrade:*)
 ---
 
-The user wants to know about the AI upgrade that their status line shows. Before anything else, whatever they have said, run this command exactly as it stands here. It says what the upgrade is:
+The user wants to know about the AI upgrade that their status line shows. Before anything else, whatever they have said, run this command exactly as it stands here. It prints what it is, after "AI upgrade:", and the proof for it, or else why there is none:
 
 `~/.claude/bin/lowbeam --upgrade "${CLAUDE_SESSION_ID}"`
 

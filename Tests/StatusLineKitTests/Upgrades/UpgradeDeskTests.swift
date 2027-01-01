@@ -141,7 +141,7 @@ struct UpgradeDeskTests {
     func settlingWhatWasExplained() throws {
         try desk.general.end(at: time(0), with: .number(5), seen: [])
         #expect(try look() == .find(.number(5)))
-        #expect(try desk.report(of: "a", in: "/", now: time(0)).hasPrefix("thing5 helps"))
+        #expect(try desk.report(of: "a", in: "/", now: time(0)).hasPrefix("AI upgrade: thing5 helps"))
         try log().end(at: time(0.1), with: .number(1), seen: [])
         #expect(try look(hour: 0.2) == .find(.number(1)))
 
@@ -232,7 +232,7 @@ struct UpgradeDeskTests {
             now = end
             isAwaited.signal()
         }
-        #expect(report.hasPrefix("thing1 helps"))
+        #expect(report.hasPrefix("AI upgrade: thing1 helps"))
         // While somebody looks for the next one, there is one.
         let same = try FolderLock.holding(log.folder, attempts: 1000) {
             try desk.report(of: "a", in: path("code"), now: end, patience: 50_000) {
@@ -257,7 +257,7 @@ struct UpgradeDeskTests {
             date: Date(timeIntervalSince1970: 1_797_888_342), installs: 118_419)
         try log().end(at: time(0), with: find, seen: [])
         let expected = """
-            thing1 helps
+            AI upgrade: thing1 helps
             Why here: because
             Proof, from Anthropic's plugin marketplace, 2026-12-21, 118,419 installs: thing1: one
             Page: https://a.b
@@ -268,9 +268,9 @@ struct UpgradeDeskTests {
         #expect(try desk.report(of: "a", in: "/", now: time(0)) == expected)
 
         try desk.general.end(at: time(0), with: .number(5), seen: [])
-        #expect(try desk.report(of: nil, in: path("other"), now: time(0)).hasPrefix("thing5 helps"))
+        #expect(try desk.report(of: nil, in: path("other"), now: time(0)).hasPrefix("AI upgrade: thing5 helps"))
         #expect(
             try desk.report(of: nil, in: "/", now: time(0))
-                == "thing5 helps\nWhy here: because\nProof, from Notes: thing5 is here")
+                == "AI upgrade: thing5 helps\nWhy here: because\nProof, from Notes: thing5 is here")
     }
 }

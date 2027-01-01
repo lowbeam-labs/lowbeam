@@ -398,6 +398,16 @@ struct SuggestionDeskTests {
         #expect(try log().current == nil)
     }
 
+    @Test("The one from when a project was new does not come back when that of the codebase is settled")
+    func settledWithFormerStandIn() throws {
+        _ = try look(tokens: 9)
+        try prepared(desk.log(ofSession: "a")).add("an app")
+        try log().add("alerts")
+        try desk.settle("a", in: "/", now: time(1))
+        #expect(try look(minute: 1.1, tokens: 9) == .awaited)
+        #expect(throws: Suggester.Failure.noneYet) { try desk.newest(of: "a", in: "/") }
+    }
+
     @Test("After a clock that was set back, one that is settled does not ask again and again")
     func clockSetBackAfterSettling() throws {
         _ = try look(in: "home", tokens: 9)

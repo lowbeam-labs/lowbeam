@@ -90,7 +90,7 @@ open() { # open <session> <directory> : a session that has not got an answer yet
   }" | lowbeam
 }
 say() { print -r -- "{\"type\": \"user\", \"message\": {\"content\": \"$2\"}}" >> $scratch/$1.jsonl; } # say <session> <text>
-idea() { (cd $1 && lowbeam --idea $2); } # idea <directory> [session]
+idea() { (cd $1 && lowbeam --idea $2) | sed 's/^Build next: idea/idea/'; } # idea <directory> [session]
 count() { ls $runs | wc -l; }
 sum() { shasum < $1; }
 soon() { # soon <condition> : it holds within thirty seconds, longer than anything here may take in the background
@@ -114,6 +114,7 @@ compact $scratch/app ', "agent_id": "a"'; compact $scratch/plain; print '{' | lo
 check "a subagent, a folder outside a repository, broken and empty input bring none" '(($(count) == 3))'
 touch $scratch/broken; compact $scratch/app; idle
 check "a run that fails leaves the last idea in place" '(($(count) == 4)) && [[ "$(idea $scratch/app)" == "idea 2" ]]'
+check "  and /build-next gets it with the name of its line" '[[ "$(cd $scratch/app && lowbeam --idea)" == "Build next: idea 2" ]]'
 repeat 5 { refresh first $scratch/new max > /dev/null; idle }; rm $scratch/broken
 refresh second $scratch/new max > /dev/null; idle
 check "what has failed is not paid for again, in this session or in the next one" \

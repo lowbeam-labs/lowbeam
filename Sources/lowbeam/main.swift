@@ -92,8 +92,9 @@ case "--idea":
         let directory = FileManager.default.currentDirectoryPath
         let desk = try SuggestionDesk.live()
         guard let session = arguments.first, arguments.dropFirst().first == "settled" else {
-            return try desk.newest(
-                of: arguments.first, in: directory, patience: patience, announce: askForPatience)
+            // Without the name of the line, Claude can take the sentence for something else.
+            return try "Build next: "
+                + desk.newest(of: arguments.first, in: directory, patience: patience, announce: askForPatience)
         }
         try desk.settle(session, in: directory)
         return "Settled. The status line looks for the next one."

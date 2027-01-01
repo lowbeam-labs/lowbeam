@@ -115,7 +115,7 @@ package struct UpgradeDesk {
         }
         let day = find.item.date.map { ", " + $0.formatted(.iso8601.year().month().day()) } ?? ""
         let installs = find.item.installs.map { ", \(Reading.count($0)) installs" } ?? ""
-        var lines = [find.text]
+        var lines = ["AI upgrade: \(find.text)"]
         if !find.why.isEmpty { lines.append("Why here: \(find.why)") }
         lines.append("Proof, from \(find.item.source)\(day)\(installs): \(find.item.text)")
         if let link = find.item.link.flatMap({ Link($0) }) { lines.append("Page: \(link.address)") }

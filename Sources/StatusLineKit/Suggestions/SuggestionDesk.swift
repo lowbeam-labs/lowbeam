@@ -151,7 +151,7 @@ package struct SuggestionDesk {
     ) -> Bool {
         guard !Self.isWaiting(after: miss, now: now) else { return false }
         // With a clock that was set back, this would hold for every request until then.
-        if let settled, settled <= now, last.map({ $0.at < settled }) ?? true { return true }
+        if let settled, settled <= now, let last, last.at < settled { return true }
         guard let tokens else {
             // Only just opened: the code can tell, if there is any. What one session has found out about it, no other
             // one has to pay for again.

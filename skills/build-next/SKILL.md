@@ -6,7 +6,7 @@ disable-model-invocation: true
 allowed-tools: Bash(~/.claude/bin/lowbeam --idea:*)
 ---
 
-The user wants a plan for what to build next in this codebase. Before anything else, whatever they have said, run this command exactly as it stands here. It says which idea their status line shows:
+The user wants a plan for what to build next in this codebase. Before anything else, whatever they have said, run this command exactly as it stands here. It prints the idea that their status line shows, after "Build next:", or else why there is none:
 
 `~/.claude/bin/lowbeam --idea "${CLAUDE_SESSION_ID}"`
 
