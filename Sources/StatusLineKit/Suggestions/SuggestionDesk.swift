@@ -61,12 +61,18 @@ package struct SuggestionDesk {
         return !now.isOver(patience * pow(2, Double(min(miss.count, 10) - 1)), since: miss.at)
     }
 
-    /// The suggestion that a session shows, or else the one for the codebase around a directory.
-    package func newest(of session: String?, in directory: String) throws -> String {
+    /// The suggestion that a session shows, or else the one for the codebase around a directory. The first one is worth
+    /// waiting for while it is being written, for so many milliseconds, which `announce` can tell the user.
+    package func newest(
+        of session: String?, in directory: String, patience: Int = 0, announce: () -> Void = {}
+    ) throws -> String {
         let root: String? = session.flatMap { cache.value(for: key("codebase", $0)) }
         let codebase = Codebase(around: root ?? directory, home: home)
         let logs = [codebase.map(log), session.map(log(ofSession:))].compactMap(\.self)
-        if let newest = logs.lazy.compactMap(\.sentences.last).first { return newest }
+        let newest = { logs.lazy.compactMap(\.sentences.last).first }
+        if let newest = newest() { return newest }
+        FolderLock.wait(for: logs.map(\.folder), attempts: patience, announce: announce)
+        if let newest = newest() { return newest }
         if logs.contains(where: \.isBeingWritten) { throw Suggester.Failure.alreadyAsked }
         if logs.contains(where: { $0.miss?.reason == .failed }) { throw Suggester.Failure.hasFailed }
         throw codebase == nil && session == nil ? Suggester.Failure.notInACodebase : Suggester.Failure.noneYet

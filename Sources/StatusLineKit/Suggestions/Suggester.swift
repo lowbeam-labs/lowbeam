@@ -2,7 +2,7 @@ import Foundation
 
 /// Finds out what is worth building next, by asking Claude Code.
 package struct Suggester {
-    package enum Failure: String, Error, CustomStringConvertible {
+    package enum Failure: String, OwnFailure {
         case notInACodebase = """
             This folder is no project. For folders that hold all kinds of things, such as Downloads, a suggestion comes \
             from what is said in a session there.
@@ -11,8 +11,8 @@ package struct Suggester {
             There is no code in this folder to suggest something for. In a session, a suggestion comes from what is said.
             """
         case isTurnedOff = """
-            Suggestions are turned off. To turn them on, name a model for them in \
-            ~/Library/Application Support/lowbeam/config.json, such as {"suggestions": "sonnet"}
+            Suggestions are turned off. To turn them on, type /lowbeam turn on the ideas in Claude Code, or run \
+            ~/.claude/bin/lowbeam --set suggestions sonnet
             """
         case alreadyAsked = "A suggestion is being written right now, or has just been written."
         case noSuggestion = "Claude Code gave no suggestion. To see why, run: claude --print hello"
@@ -24,8 +24,10 @@ package struct Suggester {
             The last try to find a suggestion failed, and another one follows by itself. To see what is wrong, run this \
             in the folder of the project: ~/.claude/bin/lowbeam --suggest
             """
-        case noneYet =
-            "There is no suggestion yet. The status line says what it is waiting for."
+        case noneYet = """
+            There is no suggestion yet. One is written once the line "Build next" is shown in a session here, and there \
+            is something to go by.
+            """
 
         package var description: String { rawValue }
     }

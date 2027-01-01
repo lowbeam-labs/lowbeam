@@ -31,6 +31,14 @@ enum FolderLock {
         return errno == EWOULDBLOCK
     }
 
+    /// Waits until the first of these folders that somebody holds is free, for so many attempts at most. `announce` is
+    /// called before that.
+    static func wait(for folders: [URL], attempts: Int, announce: () -> Void) {
+        guard attempts > 0, let folder = folders.first(where: isHeld) else { return }
+        announce()
+        _ = try? holding(folder, attempts: attempts) {}
+    }
+
     private static func take(_ folder: URL, attempts: Int) throws -> Int32? {
         for attempt in 1...attempts {
             let lock = open(folder.path, O_EXLOCK | flags)

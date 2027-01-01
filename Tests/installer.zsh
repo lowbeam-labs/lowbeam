@@ -66,6 +66,8 @@ check "a new home gets the program, its commands and the settings" \
 check "  its shell is left alone" '[[ ! -e $home/.zshrc && ! -e $home/.claude/bin/claude.zsh ]]'
 check "  nothing that costs money runs when nobody was there to ask" \
   '[[ "$(cd $scratch/repository && HOME=$home $home/.claude/bin/lowbeam --idea)" == "Suggestions are turned off."* ]]'
+check "  and its commands leave it to Claude to run something, because Claude can ask first" \
+  '! grep -q "!\`" $home/.claude/skills/*/SKILL.md'
 first=$(sum $settings); run
 check "a second run changes nothing" '[[ $code == 0 && "$(sum $settings)" == $first && ! -e $data/backups ]]'
 run --highest-effort

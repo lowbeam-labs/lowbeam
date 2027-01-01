@@ -59,7 +59,7 @@ struct UserFileTests {
         try FileManager.default.createSymbolicLink(at: file, withDestinationURL: volume.appending(path: "real.json"))
         let failure = Installer.Failure.leadsNowhere(file, to: volume.appending(path: "real.json"))
         #expect(throws: failure) { try UserFile(file) }
-        #expect(Installer.words(for: failure).contains("Run this again when it is there"))
+        #expect(failure.words.contains("Run this again when it is there"))
 
         // The folder is there, and there has never been a file in it.
         try FileManager.default.createDirectory(at: volume, withIntermediateDirectories: true)

@@ -3,7 +3,7 @@ import Foundation
 /// The choices in config.json. One that is missing is as usual, and so is one that makes no sense, which the user hears
 /// of.
 struct Configuration: Equatable {
-    package enum Failure: String, Error, CustomStringConvertible {
+    package enum Failure: String, OwnFailure {
         case isDamaged = """
             ~/Library/Application Support/lowbeam/config.json is not valid JSON, so nothing in it counts. \
             Often a comma or a quotation mark is missing, or there is one too many.

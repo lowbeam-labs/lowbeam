@@ -11,7 +11,7 @@ package struct Installer {
         case highestEffort = "--highest-effort"
     }
 
-    package enum Failure: Error, Equatable, CustomStringConvertible {
+    package enum Failure: OwnFailure, Equatable {
         case isForEverybody
         case isNoPath(String)
         case noClaudeCode
@@ -41,7 +41,8 @@ package struct Installer {
                 "\(file.path) was left alone, because Claude Code could not read it either: it is not valid JSON, or its "
                     + "hooks are in another form. Often a comma or a quotation mark is missing, or there is one too many."
             case .isProtected(let file):
-                "\(file.path) cannot be changed, so nothing was installed or removed. Maybe another program makes that file."
+                "\(file.path) cannot be changed from here, so everything is as it was. Maybe another program makes that "
+                    + "file, or this runs in a sandbox."
             case .isInTheWay(let file):
                 "\(file.path) has the name of a part of Lowbeam and is something else, so nothing was installed. Move it "
                     + "or give it another name, and run this again."
@@ -98,14 +99,6 @@ package struct Installer {
     var ask: (String) -> Bool?
     var now: Date
     var say: (String) -> Void
-
-    /// What to tell the user about an error of this program, or of macOS.
-    package static func words(for error: any Error) -> String {
-        switch error {
-        case is Failure, is Configuration.Failure, is ChoiceEditor.Failure: "\(error)"
-        default: error.localizedDescription
-        }
-    }
 
     // MARK: Installing
 
@@ -195,6 +188,11 @@ package struct Installer {
         if former != nil { say("The status line that you had before comes back when you remove this one.") }
         let hasSkills = !company.bansSkills
         sayWhatClaudeSays(by: choices, hasSkills: hasSkills)
+        if hasSkills {
+            say(
+                "In Claude Code, type /build-next to get a plan for what to build next, and /ai-upgrade to have the news "
+                    + "that would help most explained and set up.")
+        }
         say(
             hasSkills
                 ? "To change what you see, type /lowbeam in Claude Code and say how you want it."

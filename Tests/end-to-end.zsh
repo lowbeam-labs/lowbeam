@@ -177,7 +177,11 @@ soon '[[ "$(ps -o state= -p $late)" == T* ]]'; (cd $scratch/app && lowbeam --sug
 soon '! kill -CONT $late 2> /dev/null'
 check "a run that is late does not pay for the same again" \
   '(($(count) == number + 1)) && grep -q "has just been written" $scratch/late'
-idle; total=$(count)
+mkdir -p $scratch/wait/.git; print > $scratch/wait/main.py; print 2 > $scratch/slow; number=$(count)
+open waits $scratch/wait > /dev/null; soon '(($(count) > number))'
+check "whoever asks for the first one while it is being written gets it as soon as it is there" \
+  '[[ "$(idea $scratch/wait)" == "idea $((number))" ]]'
+idle; rm $scratch/slow; total=$(count)
 print '{}' > $data/config.json; compact $scratch/app
 check "without a model for them there are none" 'idle && (($(count) == total)) && [[ "$(refresh s $scratch/app max)" != *"Build next"* ]]'
 
@@ -464,6 +468,10 @@ check "  and whoever looks knows the setup and the rules, and can read only the 
 check "  /ai-upgrade gets the proof" '[[ "$(upgrade u)" == *"Why here: because"*"Proof, from Notes"*"thing1 is here"*"https://example.com/"* ]]'
 refresh u $scratch/app max > /dev/null; refresh other $scratch/app max > /dev/null; idle
 check "nobody looks again before it is time" '(($(looks) == 1))'
+upgrade u > /dev/null; chmod 500 $data/settled 2> /dev/null || { mkdir $data/settled; chmod 500 $data/settled }
+words=$(HOME=$home $home/.claude/bin/lowbeam --upgrade u settled 2>&1); code=$?
+check "what cannot be written down has gone wrong, and is said in plain words" \
+  '((code == 1)) && [[ $words == *settled* && $words != *Domain* ]] && chmod 700 $data/settled'
 check "one that is settled makes room" '[[ "$(upgrade u settled)" == "Settled."* && "$(refresh u $scratch/app max)" == *"finding an upgrade…"* ]]'
 check "  for the next one" 'soon "[[ \"\$(refresh u $scratch/app max)\" == *\"AI upgrade thing2 helps\"* ]]"'
 upgrade u > /dev/null; upgrade u settled > /dev/null; print '{"id": "beef", "name": "thing9", "suggestion": "thing9 helps", "why": ""}' > $scratch/answer

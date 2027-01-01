@@ -254,9 +254,15 @@ for Claude Code counts more than your own settings:
   the company has set a status line itself, Claude Code shows only that. The installer says which of these it is, and
   only an administrator of the company can change it.
 - `strictPluginOnlyCustomization` can lock skills, hooks or both. Without your skills there is no `/lowbeam`,
-  `/build-next` or `/ai-upgrade`, and `~/.claude/bin/lowbeam --choices` says how to choose in Terminal. Without your
-  hooks, Lowbeam does not hear of steps on the task list, of work in the background and of errors of the API, it counts
-  agents at work as done, and no new suggestion follows a compaction.
+  `/build-next` or `/ai-upgrade`. `~/.claude/bin/lowbeam --choices` says how to choose in Terminal, and for the other
+  two you can tell Claude in your own words: "Run `~/.claude/bin/lowbeam --idea` and plan what it says", or `--upgrade`
+  to have that explained. Without your hooks, Lowbeam does not hear of steps on the task list, of work in the
+  background and of errors of the API, it counts agents at work as done, and no new suggestion follows a compaction.
+- `/lowbeam`, `/build-next` and `/ai-upgrade` have Claude run `~/.claude/bin/lowbeam`, which you have allowed by typing
+  them. When only the permission rules of the company count (`allowManagedPermissionRulesOnly`), or your own ones say
+  that you want to be asked, Claude asks first. With the [sandbox](https://code.claude.com/docs/en/sandboxing) turned
+  on, a choice has to be written down outside of it, which Claude does in a second try. Where commands are forbidden
+  altogether, `/build-next` and `/ai-upgrade` find something without them, and choices are made in Terminal.
 - `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` lets nothing be fetched but what Claude itself needs. Then nobody asks for
   the limits on Team and Enterprise, the status line does not say what the cache has saved or what GitHub knows about a
   pull request, and there are no AI upgrades.
@@ -338,7 +344,8 @@ whole disks, and hidden folders. Nothing in them is read. A session there has a 
 nothing but the conversation. A project in one of them is one.
 
 - `/build-next` takes the suggestion that is shown and comes back with a plan for it. What you type after it is taken
-  into account: `/build-next only for saved places`.
+  into account: `/build-next only for saved places`. While the first one is being written, Claude waits for it. Where
+  there is none, also because suggestions are turned off, it looks for an idea itself, in your session.
 - `~/.claude/bin/lowbeam --suggest` writes a new one now, for the project whose folder you are in. Outside git, that has
   to be the top folder of the project.
 - `codebases` in the [folder with your data](../README.md#your-data) has one file per project, the newest suggestion
@@ -365,7 +372,8 @@ six hours but at once when you have settled the last find, and it costs nothing 
 
 - `/ai-upgrade` explains the find: what it is, what it costs and what it can do on your Mac. It sets it up once you
   agree, and then the line looks for the next one. `/ai-upgrade no` skips it. Either way it is not brought up again in
-  any project.
+  any project. Where there is none, also because upgrades are turned off, Claude reads what is new in Claude Code and
+  chooses something itself, unless nobody may fetch the lists.
 - `~/.claude/bin/lowbeam --scout` looks now, for the project whose folder you are in. Outside git, that has to be the
   top folder of the project.
 

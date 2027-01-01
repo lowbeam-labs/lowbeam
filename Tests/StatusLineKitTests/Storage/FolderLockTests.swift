@@ -36,6 +36,20 @@ struct FolderLockTests {
         #expect(!FolderLock.isHeld(other))
     }
 
+    @Test("Nobody waits for a folder that is free, and for one that is held no longer than they want")
+    func waiting() throws {
+        var announcements = 0
+        FolderLock.wait(for: [folder], attempts: 60_000) { announcements += 1 }
+        #expect(announcements == 0)
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+        for attempts in [0, 3] {
+            _ = try FolderLock.holding(folder, attempts: 1) {
+                FolderLock.wait(for: [folder], attempts: attempts) { announcements += 1 }
+            }
+        }
+        #expect(announcements == 1)
+    }
+
     @Test("It is free at once, also when programs are started all the time")
     func copies() async throws {
         let folder = folder

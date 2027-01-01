@@ -206,6 +206,42 @@ struct UpgradeDeskTests {
         #expect(asked.requests.count == 1)
     }
 
+    @Test(
+        "Whoever asks for the first one while it is being looked for gets it as soon as it is there",
+        .timeLimit(.minutes(1)))
+    func waiting() throws {
+        let log = try log()
+        // Longer than anything else can be ahead of the clock.
+        let (start, end) = (time(0), time(0.05))
+        var find = UpgradeLog.Find.number(1)
+        find.at = end
+        let (isHeld, isAwaited) = (DispatchSemaphore(value: 0), DispatchSemaphore(value: 0))
+        Thread { [find] in
+            _ = try? FolderLock.holding(log.folder, attempts: 1) {
+                isHeld.signal()
+                isAwaited.wait()
+                try log.end(at: end, with: find, seen: [])
+            }
+        }.start()
+        isHeld.wait()
+        #expect(throws: UpgradeDesk.Failure.isLooking) {
+            try desk.report(of: "a", in: path("code"), now: start, patience: 2)
+        }
+        var now = start
+        let report = try desk.report(of: "a", in: path("code"), now: now, patience: 50_000) {
+            now = end
+            isAwaited.signal()
+        }
+        #expect(report.hasPrefix("thing1 helps"))
+        // While somebody looks for the next one, there is one.
+        let same = try FolderLock.holding(log.folder, attempts: 1000) {
+            try desk.report(of: "a", in: path("code"), now: end, patience: 50_000) {
+                Issue.record("Nobody has to wait.")
+            }
+        }
+        #expect(same == report)
+    }
+
     @Test("What is known about a find can be read, for the session that shows it or for a directory")
     func report() throws {
         #expect(throws: UpgradeDesk.Failure.noneYet) { try desk.report(of: "a", in: path("code"), now: time(0)) }

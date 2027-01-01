@@ -3,20 +3,22 @@ import Foundation
 /// Knows what to say about the one thing from the world of AI that would help most here, and has it looked for when a
 /// session is opened or goes on, as often as a find stands.
 package struct UpgradeDesk {
-    package enum Failure: String, Error, CustomStringConvertible {
+    package enum Failure: String, OwnFailure {
         case isOffline = """
             AI upgrades come from public pages, and with CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC nobody may fetch them.
             """
         case isTurnedOff = """
-            AI upgrades are turned off. To turn them on, name a model for them in \
-            ~/Library/Application Support/lowbeam/config.json, such as {"upgrades": "sonnet"}
+            AI upgrades are turned off. To turn them on, type /lowbeam turn on the ideas in Claude Code, or run \
+            ~/.claude/bin/lowbeam --set upgrades sonnet
             """
         case isLooking = "An AI upgrade is being looked for right now, and the status line shows it when it is there."
         case hasFailed = """
             The last look for an AI upgrade failed, and another one follows by itself. To see what is wrong, run this in \
             the folder of the project: ~/.claude/bin/lowbeam --scout
             """
-        case noneYet = "There is no AI upgrade yet. One is looked for when a session is opened or goes on."
+        case noneYet = """
+            There is no AI upgrade yet. One is looked for once the line "AI upgrade" is shown in a session here.
+            """
         case isSettled = "This one is settled already. The status line looks for the next one."
 
         package var description: String { rawValue }
@@ -96,9 +98,18 @@ package struct UpgradeDesk {
     }
 
     /// What a session shows, with everything that is known about it. Whatever is said about it next is about this one.
-    package func report(of session: String?, in directory: String, now: Date = Date()) throws -> String {
-        let log = shown(in: session, directory, at: now)
-        guard let find = log.current(at: now) else { throw reason(in: directory) }
+    /// The first one is worth waiting for while it is being looked for, for so many milliseconds, which `announce` can
+    /// tell the user.
+    package func report(
+        of session: String?, in directory: String, now: @autoclosure () -> Date = Date(), patience: Int = 0,
+        announce: () -> Void = {}
+    ) throws -> String {
+        let logs = logs(around: directory)
+        if shown(in: session, directory, at: now()).current(at: now()) == nil {
+            FolderLock.wait(for: logs.map(\.folder), attempts: patience, announce: announce)
+        }
+        let log = shown(in: session, directory, at: now())
+        guard let find = log.current(at: now()) else { throw reason(in: logs) }
         if let session {
             cache.store(Report(log: log.folder.path, id: find.item.id), for: key("explained", session))
         }
@@ -127,9 +138,13 @@ package struct UpgradeDesk {
         try log.settle(id)
     }
 
-    /// Why there is none, neither for the codebase around a directory nor for the setup in general.
-    private func reason(in directory: String) -> Failure {
-        let logs = [Codebase(around: directory, home: home).map(log), general].compactMap(\.self)
+    /// The one for the codebase around a directory, if there is any, and the one for the setup in general.
+    private func logs(around directory: String) -> [UpgradeLog] {
+        [Codebase(around: directory, home: home).map(log), general].compactMap(\.self)
+    }
+
+    /// Why there is none in any of them.
+    private func reason(in logs: [UpgradeLog]) -> Failure {
         if logs.contains(where: \.isBeingWritten) { return .isLooking }
         return logs.contains { $0.look?.failures ?? 0 > 0 } ? .hasFailed : .noneYet
     }

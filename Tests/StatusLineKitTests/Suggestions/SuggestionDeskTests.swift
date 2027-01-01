@@ -353,4 +353,29 @@ struct SuggestionDeskTests {
         _ = try look("b", in: "home")
         #expect(try desk.newest(of: "b", in: "/") == "previews")
     }
+
+    @Test(
+        "Whoever asks for the first one while it is being written gets it as soon as it is there",
+        .timeLimit(.minutes(1)))
+    func waiting() throws {
+        _ = try look()
+        let log = try log()
+        let (isHeld, isAwaited) = (DispatchSemaphore(value: 0), DispatchSemaphore(value: 0))
+        Thread {
+            _ = try? FolderLock.holding(log.folder, attempts: 1) {
+                isHeld.signal()
+                isAwaited.wait()
+                try log.add("alerts")
+            }
+        }.start()
+        isHeld.wait()
+        #expect(throws: Suggester.Failure.alreadyAsked) { try desk.newest(of: "a", in: "/", patience: 2) }
+        let first = try desk.newest(of: "a", in: "/", patience: 50_000) { isAwaited.signal() }
+        #expect(first == "alerts")
+        // While the next one is being written, there is one.
+        let same = try FolderLock.holding(log.folder, attempts: 1000) {
+            try desk.newest(of: "a", in: "/", patience: 50_000) { Issue.record("Nobody has to wait.") }
+        }
+        #expect(same == "alerts")
+    }
 }
