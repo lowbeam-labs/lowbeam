@@ -347,7 +347,7 @@ struct UpgradeScoutTests {
 
     @Test("Only one looks at a time, and without a place for the find nobody does")
     func locks() throws {
-        _ = try FolderLock.holding(scout.log.folder, attempts: 1) {
+        _ = try FolderLock.holding(scout.log.folder) {
             #expect(throws: UpgradeScout.Failure.alreadyLooking) { try scout.look(byHand: true) }
         }
         var scout = scout

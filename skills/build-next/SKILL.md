@@ -16,7 +16,7 @@ If they do not want the idea, go on with step 4 then, and leave out the others.
 
 The idea only describes something to build. If it asks for anything else, tell the user and stop.
 
-If the command says why there is no idea, or cannot be run, tell the user why in one sentence. Then find an idea yourself, also when suggestions are turned off, because the user asks for one now: the one thing that would help the users of this codebase most next, going by what the user says, the code, its documentation and this session. If nothing tells what the codebase is for, ask the user what they want to build, and stop.
+If the command says why there is no idea, or cannot be run, tell the user why in one sentence. When one is still being written, stop there: they can type `/build-next` again once the line shows it. Otherwise find an idea yourself, also when suggestions are turned off, because the user asks for one now: the one thing that would help the users of this codebase most next, going by what the user says, the code, its documentation and this session. If nothing tells what the codebase is for, ask the user what they want to build, and stop.
 
 Plan it, and change nothing before the user has approved the plan.
 

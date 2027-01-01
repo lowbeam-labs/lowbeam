@@ -32,7 +32,7 @@ struct Radar {
     /// ones. A page that cannot be had keeps its last list.
     func items(now: Date) throws -> [RadarItem] {
         // Whoever waits here waits for the very lists it needs.
-        let items = try FolderLock.holding(folder, attempts: 120_000) {
+        let items = try FolderLock.holding(folder, patience: .seconds(240)) {
             var store = load()
             for source in RadarSource.allCases { refresh(source, in: &store, now: now) }
             let items = Self.items(in: store, now: now)

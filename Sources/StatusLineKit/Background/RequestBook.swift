@@ -39,25 +39,38 @@ struct RequestBook {
         ifDue isDue: (Request?) -> Bool,
         run: () -> Void
     ) -> Outcome {
-        // A window that has not asked for anything itself goes on from the last one that has: the session can have been
-        // opened again.
-        let ofAll = "\(name)\n\(session)"
-        let own = "\(ofAll)\n\(process)"
-        let requests: [Request] = cache.value(for: own) ?? cache.value(for: ofAll) ?? []
+        let requests = requests(in: session)
         let last = requests.first { $0.root == root }
-        if let last, lastWord.map({ $0 < last.at }) ?? true, !now.isOver(Self.startup, since: last.at) {
-            return .underway(last)
-        }
+        if let last, Self.isStarting(since: last.at, lastWord: lastWord, now: now) { return .underway(last) }
         guard isDue(last) else { return .idle(last) }
         let others = requests.filter { $0.root != root }
         guard others.allSatisfy({ now.isOver(Self.pause, since: $0.at) }) else { return .postponed }
 
         let count = tokens == nil ? 0 : (last?.count ?? 0) + 1
         let request = Request(root: root, at: now, tokens: tokens, count: count)
-        let isAsked = cache.store(others + [request], for: own) {
-            cache.store(others + [request], for: ofAll)
+        let isAsked = cache.store(others + [request], for: key(ofWindow: session)) {
+            cache.store(others + [request], for: key(ofAll: session))
             run()
         }
         return isAsked ? .underway(request) : .idle(last)
     }
+
+    /// When a session has last asked for a project.
+    func lastRequest(for root: String?, in session: String) -> Date? {
+        requests(in: session).first { $0.root == root }?.at
+    }
+
+    /// Whether a run that there was a reason for only just now may not have begun yet.
+    static func isStarting(since reason: Date, lastWord: Date?, now: Date) -> Bool {
+        lastWord.map { $0 < reason } ?? true && !now.isOver(startup, since: reason)
+    }
+
+    /// A window that has not asked for anything itself goes on from the last one that has: the session can have been
+    /// opened again.
+    private func requests(in session: String) -> [Request] {
+        cache.value(for: key(ofWindow: session)) ?? cache.value(for: key(ofAll: session)) ?? []
+    }
+
+    private func key(ofAll session: String) -> String { "\(name)\n\(session)" }
+    private func key(ofWindow session: String) -> String { "\(key(ofAll: session))\n\(process)" }
 }

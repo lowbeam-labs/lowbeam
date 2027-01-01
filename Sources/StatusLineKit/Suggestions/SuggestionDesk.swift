@@ -74,18 +74,18 @@ package struct SuggestionDesk {
     }
 
     /// The suggestion that a session shows, or else the one for the codebase around a directory. Whatever is settled
-    /// next is this one. Where there is none, it is worth waiting for one that is being written, for so many
-    /// milliseconds, which `announce` can tell the user.
+    /// next is this one. Where there is none, it is worth waiting for one that is on its way, which `announce` can tell
+    /// the user.
     package func newest(
-        of session: String?, in directory: String, patience: Int = 0, announce: () -> Void = {}
+        of session: String?, in directory: String, patience: Duration = .zero, announce: () -> Void = {}
     ) throws -> String {
         let codebase = codebase(of: session, in: directory)
-        if shown(for: codebase, in: session) == nil {
-            let logs = logs(of: codebase, session)
-            FolderLock.wait(for: logs.map(\.folder), attempts: patience, announce: announce)
+        let logs = logs(of: codebase, session)
+        Waiting.wait(patience, announce: announce) {
+            shown(for: codebase, in: session) == nil
+                && (logs.contains(where: \.isBeingWritten) || isStarting(for: codebase, in: session, now: Date()))
         }
         guard let newest = shown(for: codebase, in: session)?.sentence else {
-            let logs = logs(of: codebase, session)
             if logs.contains(where: \.isBeingWritten) { throw Suggester.Failure.alreadyAsked }
             if logs.contains(where: { $0.miss?.reason == .failed }) { throw Suggester.Failure.hasFailed }
             throw logs.isEmpty ? Suggester.Failure.notInACodebase : Suggester.Failure.noneYet
@@ -104,6 +104,17 @@ package struct SuggestionDesk {
         guard told == nil || told == shown.sentence else { throw Suggester.Failure.isAnother }
         try shown.log.settle(shown.sentence, at: now)
     }
+
+    /// Whether the next one was asked for only just now, or will be, because the last one is settled.
+    private func isStarting(for codebase: Codebase?, in session: String?, now: Date) -> Bool {
+        let logs = logs(of: codebase, session)
+        let reasons = [session.flatMap { book.lastRequest(for: codebase?.root, in: $0) }] + logs.map { $0.settled?.at }
+        return reasons.compactMap(\.self).max().map {
+            RequestBook.isStarting(since: $0, lastWord: logs.compactMap { $0.miss?.at }.max(), now: now)
+        } ?? false
+    }
+
+    private var book: RequestBook { RequestBook(cache: cache, name: "asked", process: process) }
 
     private func codebase(of session: String?, in directory: String) -> Codebase? {
         let root: String? = session.flatMap { cache.value(for: key("codebase", $0)) }
@@ -131,7 +142,7 @@ package struct SuggestionDesk {
         let miss = logs.compactMap(\.miss).max { $0.at < $1.at }
         let settled = logs.compactMap { $0.settled?.at }.max()
         let tokens = Self.tokensSaid(in: input)
-        let outcome = RequestBook(cache: cache, name: "asked", process: process).ask(
+        let outcome = book.ask(
             for: codebase?.root, in: session, tokens: tokens, lastWord: miss?.at, now: now,
             ifDue: { isDue(for: codebase, after: $0, miss, settled: settled, tokens: tokens, now: now) },
             run: { ask(codebase, input.reference) })

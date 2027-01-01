@@ -112,7 +112,7 @@ struct UpgradeDeskTests {
 
     @Test("While somebody looks, nobody else does")
     func beingWritten() throws {
-        let step = try FolderLock.holding(log().folder, attempts: 1) { try look() }
+        let step = try FolderLock.holding(log().folder) { try look() }
         #expect(step == .awaited)
         #expect(asked.requests.isEmpty)
     }
@@ -217,7 +217,7 @@ struct UpgradeDeskTests {
         find.at = end
         let (isHeld, isAwaited) = (DispatchSemaphore(value: 0), DispatchSemaphore(value: 0))
         Thread { [find] in
-            _ = try? FolderLock.holding(log.folder, attempts: 1) {
+            _ = try? FolderLock.holding(log.folder) {
                 isHeld.signal()
                 isAwaited.wait()
                 try log.end(at: end, with: find, seen: [])
@@ -225,21 +225,47 @@ struct UpgradeDeskTests {
         }.start()
         isHeld.wait()
         #expect(throws: UpgradeDesk.Failure.isLooking) {
-            try desk.report(of: "a", in: path("code"), now: start, patience: 2)
+            try desk.report(of: "a", in: path("code"), now: start, patience: .milliseconds(2))
         }
         var now = start
-        let report = try desk.report(of: "a", in: path("code"), now: now, patience: 50_000) {
+        let report = try desk.report(of: "a", in: path("code"), now: now, patience: .seconds(50)) {
             now = end
             isAwaited.signal()
         }
         #expect(report.hasPrefix("AI upgrade: thing1 helps"))
         // While somebody looks for the next one, there is one.
-        let same = try FolderLock.holding(log.folder, attempts: 1000) {
-            try desk.report(of: "a", in: path("code"), now: end, patience: 50_000) {
+        let same = try FolderLock.holding(log.folder, patience: .seconds(10)) {
+            try desk.report(of: "a", in: path("code"), now: end, patience: .seconds(50)) {
                 Issue.record("Nobody has to wait.")
             }
         }
         #expect(same == report)
+    }
+
+    @Test(
+        "Whoever asks for one that was asked for only just now waits until that has come to nothing",
+        .timeLimit(.minutes(1)))
+    func waitingForRequest() throws {
+        #expect(try look() == .awaited)
+        let log = try log()
+        let isAwaited = DispatchSemaphore(value: 0)
+        Thread {
+            isAwaited.wait()
+            try? log.begin(at: Date(timeIntervalSince1970: 1_700_000_001))
+        }.start()
+        let duration = SuspendingClock().measure {
+            #expect(throws: UpgradeDesk.Failure.hasFailed) {
+                try desk.report(of: "a", in: path("code"), now: time(0), patience: .seconds(50)) { isAwaited.signal() }
+            }
+        }
+        #expect(duration < .seconds(25))
+        // When nobody has begun to look by now, nobody will.
+        _ = try look("b", in: "other", hour: 1)
+        #expect(throws: UpgradeDesk.Failure.noneYet) {
+            try desk.report(of: "b", in: path("other"), now: time(1.01), patience: .seconds(50)) {
+                Issue.record("There is nothing to wait for.")
+            }
+        }
     }
 
     @Test("What is known about a find can be read, for the session that shows it or for a directory")
@@ -247,7 +273,7 @@ struct UpgradeDeskTests {
         #expect(throws: UpgradeDesk.Failure.noneYet) { try desk.report(of: "a", in: path("code"), now: time(0)) }
         try log().begin(at: time(0))
         #expect(throws: UpgradeDesk.Failure.hasFailed) { try desk.report(of: "a", in: path("code"), now: time(0)) }
-        _ = try FolderLock.holding(log().folder, attempts: 1) {
+        _ = try FolderLock.holding(log().folder) {
             #expect(throws: UpgradeDesk.Failure.isLooking) { try desk.report(of: "a", in: path("code"), now: time(0)) }
         }
         var find = UpgradeLog.Find.number(1)

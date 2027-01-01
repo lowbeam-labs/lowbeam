@@ -36,7 +36,7 @@ struct DurationLog {
     /// on after all, only its last end counts.
     func add(_ new: [Completion], of session: String) {
         guard !new.isEmpty else { return }
-        _ = try? FolderLock.holding(file.deletingLastPathComponent(), attempts: 100) {
+        _ = try? FolderLock.holding(file.deletingLastPathComponent(), patience: .milliseconds(200)) {
             let known = entries
             let new = new.map { Entry(session: session, began: $0.began, ended: $0.ended, seconds: $0.seconds) }
                 .filter { !known.contains($0) }

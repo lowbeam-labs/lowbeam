@@ -47,7 +47,7 @@ package struct UpgradeScout {
     package func look(byHand: Bool) throws -> String {
         let find: UpgradeLog.Find?
         do {
-            find = try FolderLock.holding(log.folder, attempts: 100) {
+            find = try FolderLock.holding(log.folder, patience: .milliseconds(200)) {
                 guard byHand || log.isDue(now: now()) else {
                     guard let current = log.current(at: now()) else { throw Failure.tooSoon }
                     return current

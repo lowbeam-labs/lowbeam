@@ -258,11 +258,12 @@ for Claude Code counts more than your own settings:
   two you can tell Claude in your own words: "Run `~/.claude/bin/lowbeam --idea` and plan what it says", or `--upgrade`
   to have that explained. Without your hooks, Lowbeam does not hear of steps on the task list, of work in the
   background and of errors of the API, it counts agents at work as done, and no new suggestion follows a compaction.
-- `/lowbeam`, `/build-next` and `/ai-upgrade` have Claude run `~/.claude/bin/lowbeam`, which you have allowed by typing
-  them. When only the permission rules of the company count (`allowManagedPermissionRulesOnly`), or your own ones say
-  that you want to be asked, Claude asks first. With the [sandbox](https://code.claude.com/docs/en/sandboxing) turned
-  on, a choice has to be written down outside of it, which Claude does in a second try. Where commands are forbidden
-  altogether, `/build-next` and `/ai-upgrade` find something without them, and choices are made in Terminal.
+- `/lowbeam`, `/build-next` and `/ai-upgrade` have Claude run `~/.claude/bin/lowbeam`. You allow that by typing them,
+  but Claude can ask before it turns on what costs something, and when something is settled later in the conversation.
+  When only the permission rules of the company count (`allowManagedPermissionRulesOnly`), or your own ones say so, it
+  asks every time. With the [sandbox](https://code.claude.com/docs/en/sandboxing) turned on, a choice has to be written
+  down outside of it, which Claude does in a second try. Where that is not allowed, or no command at all, make your
+  choices in Terminal. `/build-next` and `/ai-upgrade` find something without commands, too.
 - `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` lets nothing be fetched but what Claude itself needs. Then nobody asks for
   the limits on Team and Enterprise, the status line does not say what the cache has saved or what GitHub knows about a
   pull request, and there are no AI upgrades.
@@ -345,8 +346,8 @@ nothing but the conversation. A project in one of them is one.
 
 - `/build-next` takes the suggestion that is shown and comes back with a plan for it. What you type after it is taken
   into account: `/build-next only for saved places`. Once it is built, the line looks for the next one, and
-  `/build-next no` skips it. While one is being written, Claude waits for it. Where there is none, also because
-  suggestions are turned off, it looks for an idea itself, in your session.
+  `/build-next no` skips it. While one is being written, Claude waits up to 90 seconds for it. Where there is none, also
+  because suggestions are turned off, it looks for an idea itself, in your session.
 - `~/.claude/bin/lowbeam --suggest` writes a new one now, for the project whose folder you are in. Outside git, that has
   to be the top folder of the project.
 - `codebases` in the [folder with your data](../README.md#your-data) has one file per project, the newest suggestion

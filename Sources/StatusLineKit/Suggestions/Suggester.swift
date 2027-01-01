@@ -94,7 +94,7 @@ package struct Suggester {
 
     private func holdingLog(_ body: () throws -> String) throws -> String? {
         do {
-            return try FolderLock.holding(log.folder, attempts: 100, body)
+            return try FolderLock.holding(log.folder, patience: .milliseconds(200), body)
         } catch let error where !(error is Failure) {
             throw Failure.noPlace
         }

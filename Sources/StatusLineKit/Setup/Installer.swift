@@ -42,7 +42,7 @@ package struct Installer {
                     + "hooks are in another form. Often a comma or a quotation mark is missing, or there is one too many."
             case .isProtected(let file):
                 "\(file.path) cannot be changed from here, so everything is as it was. Maybe another program makes that "
-                    + "file, or this runs in a sandbox."
+                    + "file. If this runs in a sandbox, run it in Terminal instead."
             case .isInTheWay(let file):
                 "\(file.path) has the name of a part of Lowbeam and is something else, so nothing was installed. Move it "
                     + "or give it another name, and run this again."
@@ -60,8 +60,8 @@ package struct Installer {
     /// Older ones ignore all settings when they do not know one of the hooks, or count the context in another way.
     static let oldestClaudeCode = "2.1.336"
     private static let skills = ["lowbeam", "build-next", "ai-upgrade"]
-    /// For so many milliseconds it waits for another installer.
-    private static let patience = 60_000
+    /// How long it waits for another installer.
+    private static let patience: Duration = .seconds(60)
     private static let startLine = "[[ -r ~/.claude/bin/claude.zsh ]] && source ~/.claude/bin/claude.zsh"
     private static let startNote = """
 
@@ -117,7 +117,7 @@ package struct Installer {
     /// later.
     private func takingTurns(_ body: () throws -> Void) throws {
         let folder = data.deletingLastPathComponent()
-        guard try FolderLock.holding(folder, attempts: Self.patience, body) != nil else { throw Failure.isBusy }
+        guard try FolderLock.holding(folder, patience: Self.patience, body) != nil else { throw Failure.isBusy }
     }
 
     private func place(from package: URL, with options: Set<Option>) throws {

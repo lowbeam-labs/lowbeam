@@ -63,7 +63,7 @@ package struct UpgradeDesk {
             states[index] = logs[index].state
         }
         let outcome = (isPayerKnown ? input.session : nil).map { session in
-            RequestBook(cache: cache, name: "scouted", process: process).ask(
+            book.ask(
                 for: codebase?.root, in: session, tokens: input.contextTokens, lastWord: states[0].look?.at, now: now,
                 ifDue: { last in
                     !logs[0].isBeingWritten
@@ -98,15 +98,19 @@ package struct UpgradeDesk {
     }
 
     /// What a session shows, with everything that is known about it. Whatever is said about it next is about this one.
-    /// The first one is worth waiting for while it is being looked for, for so many milliseconds, which `announce` can
-    /// tell the user.
+    /// Where there is none, it is worth waiting for one that is on its way, which `announce` can tell the user.
     package func report(
-        of session: String?, in directory: String, now: @autoclosure () -> Date = Date(), patience: Int = 0,
+        of session: String?, in directory: String, now: @autoclosure () -> Date = Date(), patience: Duration = .zero,
         announce: () -> Void = {}
     ) throws -> String {
+        let root = Codebase(around: directory, home: home)?.root
         let logs = logs(around: directory)
-        if shown(in: session, directory, at: now()).current(at: now()) == nil {
-            FolderLock.wait(for: logs.map(\.folder), attempts: patience, announce: announce)
+        Waiting.wait(patience, announce: announce) {
+            guard shown(in: session, directory, at: now()).current(at: now()) == nil else { return false }
+            if logs.contains(where: \.isBeingWritten) { return true }
+            return session.flatMap { book.lastRequest(for: root, in: $0) }.map {
+                RequestBook.isStarting(since: $0, lastWord: logs.compactMap { $0.look?.at }.max(), now: now())
+            } ?? false
         }
         let log = shown(in: session, directory, at: now())
         guard let find = log.current(at: now()) else { throw reason(in: logs) }
@@ -140,6 +144,8 @@ package struct UpgradeDesk {
         return shown(in: session, directory, at: now).current(at: now) == nil
             ? "Settled. The status line looks for the next one." : "Settled. The status line shows another one by now."
     }
+
+    private var book: RequestBook { RequestBook(cache: cache, name: "scouted", process: process) }
 
     /// The one for the codebase around a directory, if there is any, and the one for the setup in general.
     private func logs(around directory: String) -> [UpgradeLog] {

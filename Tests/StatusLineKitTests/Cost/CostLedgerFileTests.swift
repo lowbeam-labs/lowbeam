@@ -13,7 +13,7 @@ struct CostLedgerFileTests {
     init() throws {
         temporary = try TemporaryFolder()
         folder = temporary.url.appending(path: "ledger")
-        file = CostLedgerFile(folder: folder, patience: 5000)
+        file = CostLedgerFile(folder: folder, patience: .seconds(20))
         file.add(1, on: monday, at: 0)
     }
 
@@ -28,8 +28,8 @@ struct CostLedgerFileTests {
     func busy() throws {
         begin()
         _ = file.record(look(cost: 2), on: tuesday)
-        let hurried = CostLedgerFile(folder: folder, patience: 2)
-        let meanwhile = try FolderLock.holding(folder, attempts: 1) { hurried.record(look(cost: 5), on: tuesday) }
+        let hurried = CostLedgerFile(folder: folder, patience: .milliseconds(2))
+        let meanwhile = try FolderLock.holding(folder) { hurried.record(look(cost: 5), on: tuesday) }
         #expect(meanwhile?.today == 2)
         #expect(file.record(look(cost: 5), on: tuesday).today == 5)
     }

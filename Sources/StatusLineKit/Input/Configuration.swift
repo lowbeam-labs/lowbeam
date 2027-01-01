@@ -118,7 +118,8 @@ extension Configuration {
     }
 
     private mutating func model(_ key: String, in root: JSONObject) -> String? {
-        guard let model = root.text(key) else {
+        // It becomes an argument of Claude Code.
+        guard let model = root.text(key), !model.hasPrefix("-"), !model.contains(where: \.isWhitespace) else {
             mistakes.append("\"\(key)\" has to be a model, such as \"haiku\", or \"off\"")
             return nil
         }

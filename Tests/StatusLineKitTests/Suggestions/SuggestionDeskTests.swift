@@ -86,7 +86,7 @@ struct SuggestionDeskTests {
 
     @Test("While one is being written the line says so, whoever has asked for it, and nobody else asks")
     func beingWritten() throws {
-        let steps = try FolderLock.holding(log().folder, attempts: 1) {
+        let steps = try FolderLock.holding(log().folder) {
             [try look(minute: 3), try look("b", minute: 9, tokens: 9)]
         }
         #expect(steps == [.awaited, .awaited])
@@ -281,7 +281,7 @@ struct SuggestionDeskTests {
         #expect(try look(in: "scripts") == .open)
         #expect(asked.requests == ["scripts a /a.jsonl"])
         #expect(try look(in: "scripts", minute: 1) == .open)
-        let step = try FolderLock.holding(log("scripts").folder, attempts: 1) { try look(in: "scripts", minute: 1) }
+        let step = try FolderLock.holding(log("scripts").folder) { try look(in: "scripts", minute: 1) }
         #expect(step == .awaited)
 
         #expect(try look(in: "scripts", minute: 1, tokens: 9) == .awaited)
@@ -340,7 +340,7 @@ struct SuggestionDeskTests {
 
         _ = try look()
         let held = try log().folder
-        _ = try FolderLock.holding(held, attempts: 1) {
+        _ = try FolderLock.holding(held) {
             #expect(throws: Suggester.Failure.alreadyAsked) { try desk.newest(of: "a", in: "/") }
         }
         try FileManager.default.createDirectory(at: held, withIntermediateDirectories: true)
@@ -449,6 +449,50 @@ struct SuggestionDeskTests {
     }
 
     @Test(
+        "Whoever asks for the next one just after the last one is settled gets that as well",
+        .timeLimit(.minutes(1)))
+    func waitingForNext() throws {
+        _ = try look()
+        let log = try log()
+        try log.add("alerts")
+        try desk.settle("a", in: "/", now: Date())
+        let isAwaited = DispatchSemaphore(value: 0)
+        Thread {
+            isAwaited.wait()
+            try? log.add("previews")
+        }.start()
+        let next = try desk.newest(of: "a", in: "/", patience: .seconds(50)) { isAwaited.signal() }
+        #expect(next == "previews")
+
+        // When nobody has begun to write one by now, nobody will.
+        try desk.settle("a", in: "/", now: Date(timeIntervalSinceNow: -RequestBook.startup - 1))
+        #expect(throws: Suggester.Failure.noneYet) {
+            try desk.newest(of: "a", in: "/", patience: .seconds(50)) { Issue.record("There is nothing to wait for.") }
+        }
+    }
+
+    @Test(
+        "Whoever asks for one that was asked for only just now waits until that has come to nothing",
+        .timeLimit(.minutes(1)))
+    func waitingForRequest() throws {
+        let log = try log()
+        let input = try #require(
+            StatusInput(json: Data(#"{"session_id": "a", "workspace": {"current_dir": "\#(path("code"))"}}"#.utf8)))
+        #expect(desk.nextStep(for: input, now: Date()) == .awaited)
+        let isAwaited = DispatchSemaphore(value: 0)
+        Thread {
+            isAwaited.wait()
+            log.recordMiss(.failed, at: Date())
+        }.start()
+        let duration = SuspendingClock().measure {
+            #expect(throws: Suggester.Failure.hasFailed) {
+                try desk.newest(of: "a", in: "/", patience: .seconds(50)) { isAwaited.signal() }
+            }
+        }
+        #expect(duration < .seconds(RequestBook.startup / 2))
+    }
+
+    @Test(
         "Whoever asks for the first one while it is being written gets it as soon as it is there",
         .timeLimit(.minutes(1)))
     func waiting() throws {
@@ -456,19 +500,21 @@ struct SuggestionDeskTests {
         let log = try log()
         let (isHeld, isAwaited) = (DispatchSemaphore(value: 0), DispatchSemaphore(value: 0))
         Thread {
-            _ = try? FolderLock.holding(log.folder, attempts: 1) {
+            _ = try? FolderLock.holding(log.folder) {
                 isHeld.signal()
                 isAwaited.wait()
                 try log.add("alerts")
             }
         }.start()
         isHeld.wait()
-        #expect(throws: Suggester.Failure.alreadyAsked) { try desk.newest(of: "a", in: "/", patience: 2) }
-        let first = try desk.newest(of: "a", in: "/", patience: 50_000) { isAwaited.signal() }
+        #expect(throws: Suggester.Failure.alreadyAsked) {
+            try desk.newest(of: "a", in: "/", patience: .milliseconds(2))
+        }
+        let first = try desk.newest(of: "a", in: "/", patience: .seconds(50)) { isAwaited.signal() }
         #expect(first == "alerts")
         // While the next one is being written, there is one.
-        let same = try FolderLock.holding(log.folder, attempts: 1000) {
-            try desk.newest(of: "a", in: "/", patience: 50_000) { Issue.record("Nobody has to wait.") }
+        let same = try FolderLock.holding(log.folder, patience: .seconds(10)) {
+            try desk.newest(of: "a", in: "/", patience: .seconds(50)) { Issue.record("Nobody has to wait.") }
         }
         #expect(same == "alerts")
     }

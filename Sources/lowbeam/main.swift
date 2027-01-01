@@ -29,9 +29,8 @@ func answer(_ body: () throws -> String) {
     }
 }
 
-/// For so many milliseconds somebody who asks for it waits for what is being written. Claude gives a command two
-/// minutes.
-let patience = 100_000
+/// How long somebody who asks for it waits for what is on its way. Claude Code gives a command two minutes.
+let patience: Duration = .seconds(90)
 
 SearchPath.leaveOutRelativeFolders()
 
