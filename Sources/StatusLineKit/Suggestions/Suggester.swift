@@ -24,6 +24,10 @@ package struct Suggester {
             The last try to find a suggestion failed, and another one follows by itself. To see what is wrong, run this \
             in the folder of the project: ~/.claude/bin/lowbeam --suggest
             """
+        case isAnother = """
+            The status line shows another one by now, and that stays. If that is the one that the user means, ask for it \
+            first, without "settled".
+            """
         case noneYet = """
             There is no suggestion yet. One is written once the line "Build next" is shown in a session here, and there \
             is something to go by.

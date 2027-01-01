@@ -124,8 +124,9 @@ package struct UpgradeDesk {
     }
 
     /// Makes room for the next one, which is looked for as soon as the session goes on. The one that the session was
-    /// told about does not come back, here or in any other project.
-    package func settle(_ session: String, in directory: String, now: Date = Date()) throws {
+    /// told about does not come back, here or in any other project. Says what the status line does now: it can show
+    /// another one by then.
+    package func settle(_ session: String, in directory: String, now: Date = Date()) throws -> String {
         let report: Report? = cache.value(for: key("explained", session))
         let log =
             report.map { UpgradeLog(folder: URL(filePath: $0.log, directoryHint: .isDirectory)) }
@@ -136,6 +137,8 @@ package struct UpgradeDesk {
         guard !find.isSettled else { throw Failure.isSettled }
         try settled.add(find)
         try log.settle(id)
+        return shown(in: session, directory, at: now).current(at: now) == nil
+            ? "Settled. The status line looks for the next one." : "Settled. The status line shows another one by now."
     }
 
     /// The one for the codebase around a directory, if there is any, and the one for the setup in general.

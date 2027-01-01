@@ -2,12 +2,20 @@ import Foundation
 
 /// Knows what to say about the next thing to build. A suggestion is for the codebase that a session works in or, where
 /// there is no code, for what the session is about. The first one is asked for as soon as there is something to go by,
-/// and another one whenever the session is compacted.
+/// and another one whenever the session is compacted, or the user has built the one that is shown or does not want it.
 package struct SuggestionDesk {
     /// How long to wait for another attempt after a run that failed, which is twice as long for every further one.
     static let patience: TimeInterval = 1800
     /// The same after one that had too little to go by: a session gets to its subject soon.
     static let eagerness: TimeInterval = 60
+
+    /// The suggestion that a session shows.
+    private struct Shown {
+        var log: SuggestionLog
+        var sentence: String
+        /// Whether it is for the session, in a codebase that has none.
+        var isStandIn: Bool
+    }
 
     /// Where the logs of all codebases are.
     var folder: URL
@@ -32,17 +40,21 @@ package struct SuggestionDesk {
 
     func nextStep(for input: StatusInput, now: Date) -> NextStep {
         let codebase = Codebase(around: input.directory, startedIn: input.start, home: home)
-        guard let session = input.session else {
-            return codebase.flatMap { log(of: $0).sentences.last }.map(NextStep.suggestion) ?? .open
-        }
+        let shown = shown(for: codebase, in: input.session)
+        guard let session = input.session else { return shown.map { .suggestion($0.sentence) } ?? .open }
         remember(codebase, of: session)
-        if let newest = codebase.flatMap({ log(of: $0).sentences.last }) { return .suggestion(newest) }
+        if let shown, !shown.isStandIn { return .suggestion(shown.sentence) }
+        let step = askForNext(for: codebase, in: session, input, now: now)
+        return shown.map { .suggestion($0.sentence) } ?? step
+    }
 
-        // As long as the codebase has none, the one for what the session is about is the best there is.
-        let idea = log(ofSession: session).sentences.last
-        if codebase == nil, let idea { return .suggestion(idea) }
-        let step = askForFirst(for: codebase, in: session, input, now: now)
-        return idea.map(NextStep.suggestion) ?? step
+    /// As long as the codebase has never had one, the one for what the session is about is the best there is.
+    private func shown(for codebase: Codebase?, in session: String?) -> Shown? {
+        if let own = codebase.map(log), !own.sentences.isEmpty {
+            return own.current.map { Shown(log: own, sentence: $0, isStandIn: false) }
+        }
+        guard let other = session.map(log(ofSession:)) else { return nil }
+        return other.current.map { Shown(log: other, sentence: $0, isStandIn: codebase != nil) }
     }
 
     /// Takes what Claude Code tells its hook after a compaction. A subagent has a context of its own, which says
@@ -61,21 +73,45 @@ package struct SuggestionDesk {
         return !now.isOver(patience * pow(2, Double(min(miss.count, 10) - 1)), since: miss.at)
     }
 
-    /// The suggestion that a session shows, or else the one for the codebase around a directory. The first one is worth
-    /// waiting for while it is being written, for so many milliseconds, which `announce` can tell the user.
+    /// The suggestion that a session shows, or else the one for the codebase around a directory. Whatever is settled
+    /// next is this one. Where there is none, it is worth waiting for one that is being written, for so many
+    /// milliseconds, which `announce` can tell the user.
     package func newest(
         of session: String?, in directory: String, patience: Int = 0, announce: () -> Void = {}
     ) throws -> String {
+        let codebase = codebase(of: session, in: directory)
+        if shown(for: codebase, in: session) == nil {
+            let logs = logs(of: codebase, session)
+            FolderLock.wait(for: logs.map(\.folder), attempts: patience, announce: announce)
+        }
+        guard let newest = shown(for: codebase, in: session)?.sentence else {
+            let logs = logs(of: codebase, session)
+            if logs.contains(where: \.isBeingWritten) { throw Suggester.Failure.alreadyAsked }
+            if logs.contains(where: { $0.miss?.reason == .failed }) { throw Suggester.Failure.hasFailed }
+            throw logs.isEmpty ? Suggester.Failure.notInACodebase : Suggester.Failure.noneYet
+        }
+        if let session { cache.store(newest, for: key("told", session)) }
+        return newest
+    }
+
+    /// Makes room for the next one, which is asked for at once. Building something can take long: when another one is
+    /// shown by now than the one that the session was told about, that stays.
+    package func settle(_ session: String, in directory: String, now: Date = Date()) throws {
+        guard let shown = shown(for: codebase(of: session, in: directory), in: session) else {
+            throw Suggester.Failure.noneYet
+        }
+        let told: String? = cache.value(for: key("told", session))
+        guard told == nil || told == shown.sentence else { throw Suggester.Failure.isAnother }
+        try shown.log.settle(shown.sentence, at: now)
+    }
+
+    private func codebase(of session: String?, in directory: String) -> Codebase? {
         let root: String? = session.flatMap { cache.value(for: key("codebase", $0)) }
-        let codebase = Codebase(around: root ?? directory, home: home)
-        let logs = [codebase.map(log), session.map(log(ofSession:))].compactMap(\.self)
-        let newest = { logs.lazy.compactMap(\.sentences.last).first }
-        if let newest = newest() { return newest }
-        FolderLock.wait(for: logs.map(\.folder), attempts: patience, announce: announce)
-        if let newest = newest() { return newest }
-        if logs.contains(where: \.isBeingWritten) { throw Suggester.Failure.alreadyAsked }
-        if logs.contains(where: { $0.miss?.reason == .failed }) { throw Suggester.Failure.hasFailed }
-        throw codebase == nil && session == nil ? Suggester.Failure.notInACodebase : Suggester.Failure.noneYet
+        return Codebase(around: root ?? directory, home: home)
+    }
+
+    private func logs(of codebase: Codebase?, _ session: String?) -> [SuggestionLog] {
+        [codebase.map(log), session.map(log(ofSession:))].compactMap(\.self)
     }
 
     private func remember(_ codebase: Codebase?, of session: String) {
@@ -85,18 +121,19 @@ package struct SuggestionDesk {
     }
 
     /// Asks when there is something new to go by, and says how it stands.
-    private func askForFirst(
+    private func askForNext(
         for codebase: Codebase?, in session: String, _ input: StatusInput, now: Date
     ) -> NextStep {
         guard isPayerKnown else { return .postponed }
-        let logs = [codebase.map(log), log(ofSession: session)].compactMap(\.self)
+        let logs = logs(of: codebase, session)
         if logs.contains(where: \.isBeingWritten) { return .awaited }
 
         let miss = logs.compactMap(\.miss).max { $0.at < $1.at }
+        let settled = logs.compactMap { $0.settled?.at }.max()
         let tokens = Self.tokensSaid(in: input)
         let outcome = RequestBook(cache: cache, name: "asked", process: process).ask(
             for: codebase?.root, in: session, tokens: tokens, lastWord: miss?.at, now: now,
-            ifDue: { isDue(for: codebase, after: $0, miss, tokens: tokens, now: now) },
+            ifDue: { isDue(for: codebase, after: $0, miss, settled: settled, tokens: tokens, now: now) },
             run: { ask(codebase, input.reference) })
         switch (outcome, miss?.reason) {
         case (.underway(let request), _): return announcement(of: request, codebase)
@@ -109,9 +146,12 @@ package struct SuggestionDesk {
     }
 
     private func isDue(
-        for codebase: Codebase?, after last: RequestBook.Request?, _ miss: SuggestionLog.Miss?, tokens: Int?, now: Date
+        for codebase: Codebase?, after last: RequestBook.Request?, _ miss: SuggestionLog.Miss?, settled: Date?,
+        tokens: Int?, now: Date
     ) -> Bool {
         guard !Self.isWaiting(after: miss, now: now) else { return false }
+        // With a clock that was set back, this would hold for every request until then.
+        if let settled, settled <= now, last.map({ $0.at < settled }) ?? true { return true }
         guard let tokens else {
             // Only just opened: the code can tell, if there is any. What one session has found out about it, no other
             // one has to pay for again.

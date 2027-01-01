@@ -181,7 +181,12 @@ mkdir -p $scratch/wait/.git; print > $scratch/wait/main.py; print 2 > $scratch/s
 open waits $scratch/wait > /dev/null; soon '(($(count) > number))'
 check "whoever asks for the first one while it is being written gets it as soon as it is there" \
   '[[ "$(idea $scratch/wait)" == "idea $((number))" ]]'
-idle; rm $scratch/slow; total=$(count)
+rm $scratch/slow; refresh waits $scratch/wait max > /dev/null
+check "one that is built or not wanted makes room" \
+  '[[ "$(lowbeam --idea waits settled)" == "Settled."* && "$(refresh waits $scratch/wait max)" == *"finding an idea…"* ]]'
+check "  for the next one, and whoever looks for that knows it" \
+  'soon "[[ \"\$(refresh waits $scratch/wait max)\" == *\"Build next idea $((number + 1))\"* ]]" && grep -q "idea $((number))$" $runs/$((number + 1))'
+idle; total=$(count)
 print '{}' > $data/config.json; compact $scratch/app
 check "without a model for them there are none" 'idle && (($(count) == total)) && [[ "$(refresh s $scratch/app max)" != *"Build next"* ]]'
 

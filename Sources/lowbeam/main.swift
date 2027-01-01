@@ -88,9 +88,15 @@ case "--effort":
     show(StartEffort.live().level(for: Array(CommandLine.arguments.dropFirst(2))) + "\n")
 case "--idea":
     answer {
-        try SuggestionDesk.live().newest(
-            of: CommandLine.arguments.dropFirst(2).first, in: FileManager.default.currentDirectoryPath,
-            patience: patience, announce: askForPatience)
+        let arguments = Array(CommandLine.arguments.dropFirst(2))
+        let directory = FileManager.default.currentDirectoryPath
+        let desk = try SuggestionDesk.live()
+        guard let session = arguments.first, arguments.dropFirst().first == "settled" else {
+            return try desk.newest(
+                of: arguments.first, in: directory, patience: patience, announce: askForPatience)
+        }
+        try desk.settle(session, in: directory)
+        return "Settled. The status line looks for the next one."
     }
 case "--scout":
     attempt {
@@ -109,8 +115,7 @@ case "--upgrade":
             return try desk.report(
                 of: arguments.first, in: directory, patience: patience, announce: askForPatience)
         }
-        try desk.settle(session, in: directory)
-        return "Settled. The status line looks for the next one."
+        return try desk.settle(session, in: directory)
     }
 case "--topic" where CommandLine.arguments.count == 5:
     let reference = SessionReference(arguments: CommandLine.arguments.dropFirst(2))
@@ -146,7 +151,9 @@ default:
                lowbeam --suggest [ID FILE FOLDER]
                                            finds out what is worth building next in this codebase or, where there is no
                                            code, in the session with this conversation that was started there
-               lowbeam --idea [ID]         what it found last, or what the session with this ID shows
+               lowbeam --idea [ID [settled]]
+                                           what it found last, or what the session with this ID shows, or makes room for
+                                           the next one
                lowbeam --scout [ID FILE FOLDER]
                                            looks for what would help most here from the world of AI
                lowbeam --upgrade [ID [settled]]

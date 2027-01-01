@@ -131,7 +131,7 @@ struct UpgradeDeskTests {
         _ = try look()
         try log().end(at: time(0), with: .number(1), seen: [])
         _ = try look(hour: 1, tokens: 9)
-        try desk.settle("a", in: "/", now: time(1))
+        #expect(try desk.settle("a", in: "/", now: time(1)).hasSuffix("looks for the next one."))
         #expect(try look(hour: 1.1, tokens: 10) == .awaited)
         #expect(asked.requests.count == 2)
         #expect(throws: UpgradeDesk.Failure.noneYet) { try desk.settle("a", in: "/", now: time(1)) }
@@ -145,14 +145,14 @@ struct UpgradeDeskTests {
         try log().end(at: time(0.1), with: .number(1), seen: [])
         #expect(try look(hour: 0.2) == .find(.number(1)))
 
-        try desk.settle("a", in: "/", now: time(0.3))
+        #expect(try desk.settle("a", in: "/", now: time(0.3)).hasSuffix("shows another one by now."))
         #expect(try look(hour: 0.4) == .find(.number(1)))
         #expect(desk.general.current(at: time(0.4)) == nil)
         #expect(throws: UpgradeDesk.Failure.isSettled) { try desk.settle("a", in: "/", now: time(0.5)) }
 
         // The next report is about what is shown then.
         _ = try desk.report(of: "a", in: "/", now: time(0.6))
-        try desk.settle("a", in: "/", now: time(0.7))
+        #expect(try desk.settle("a", in: "/", now: time(0.7)).hasSuffix("looks for the next one."))
         #expect(try log().current(at: time(0.7)) == nil)
     }
 
@@ -160,7 +160,7 @@ struct UpgradeDeskTests {
     func settledElsewhere() throws {
         for folder in ["code", "other"] { try log(folder).end(at: time(0), with: .number(1), seen: []) }
         _ = try look()
-        try desk.settle("a", in: "/", now: time(0))
+        _ = try desk.settle("a", in: "/", now: time(0))
         #expect(try look("b", in: "other", hour: 0.1) == .awaited)
         #expect(asked.requests == ["other b /b.jsonl"])
         #expect(desk.settled.entries == [.init(id: UpgradeLog.Find.number(1).item.id, text: "thing1 helps")])
