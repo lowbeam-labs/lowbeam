@@ -50,6 +50,8 @@ final class InstallerTests {
     private func installer(claudeFolder: String = "home/.claude") -> Installer {
         Installer(
             program: url("download/lowbeam"), bin: url("home/.claude/bin"), claudeFolder: url(claudeFolder),
+            company: CompanySettings(
+                claudeFolder: url(claudeFolder), profiles: url("profiles"), user: "youngster", folder: url("company")),
             shellFile: url("home/.zshrc"), data: url("home/data"), caches: url("home/caches"),
             claudeVersion: { [unowned self] in version },
             starts: { [unowned self] program in
@@ -259,11 +261,142 @@ final class InstallerTests {
     func disabledHooks() throws {
         try folder.write(#"{"disableAllHooks": true}"#, to: "home/.claude/settings.json")
         try install()
-        #expect(said.contains { $0.contains("disableAllHooks") && $0.contains("~/.claude/settings.json") })
+        #expect(said[0] == "Lowbeam \(Version.current) is installed, but Claude Code does not show it.")
+        #expect(said[1].contains("disableAllHooks") && said[1].contains("~/.claude/settings.json"))
         said = []
         try folder.write(#"{"disableAllHooks": false}"#, to: "home/.claude/settings.json")
         try install()
+        #expect(said[0].contains(" is installed. Claude Code shows it below the input field within seconds"))
         #expect(!said.contains { $0.contains("disableAllHooks") })
+    }
+
+    /// Writes what a company has set into one of the places for that.
+    private func company(_ settings: String, in file: String) throws {
+        guard file.hasSuffix(".plist") else { return try folder.write(settings, to: file) }
+        let object = try JSONSerialization.jsonObject(with: Data(settings.utf8))
+        let list = try PropertyListSerialization.data(fromPropertyList: object, format: .binary, options: 0)
+        try FileManager.default.createDirectory(
+            at: url(file).deletingLastPathComponent(), withIntermediateDirectories: true)
+        try list.write(to: url(file))
+    }
+
+    private static let places = [
+        "home/.claude/remote-settings.json", "profiles/com.anthropic.claudecode.plist",
+        "profiles/youngster/com.anthropic.claudecode.plist", "company/managed-settings.json",
+        "company/managed-settings.d/20-hooks.json",
+    ]
+
+    @Test(
+        "Whoever works for a company that lets Claude Code show no status line of theirs is told why",
+        arguments: places)
+    func bans(place: String) throws {
+        for (settings, reason) in [
+            (
+                #""allowManagedHooksOnly": true"#,
+                "has set \"allowManagedHooksOnly\", which allows no status line but one"
+            ),
+            (
+                #""disableAllHooks": true, "allowManagedHooksOnly": true"#,
+                "has set \"disableAllHooks\", which turns off"
+            ),
+            (#""statusLine": {"type": "command", "command": "x"}"#, "has a status line of its own"),
+        ] {
+            try company("{\(settings)}", in: place)
+            said = []
+            try install()
+            #expect(said[0] == "Lowbeam \(Version.current) is installed, but Claude Code does not show it.")
+            #expect(said[1].hasPrefix("Your company \(reason)"))
+            #expect(said[1].hasSuffix(" Only an administrator of your company can change that."))
+            #expect(said.count { $0.contains("Your company") } == 1)
+        }
+        // It is there all the same, for when that changes.
+        #expect(text("home/.claude/settings.json")?.contains(OwnSettings.program) == true)
+    }
+
+    @Test(
+        "Whoever works for a company that allows no skills of the user is told how to choose without them",
+        arguments: [("true", true), (#"["hooks", "skills"]"#, true), (#"["hooks"]"#, false), ("false", false)])
+    func bansOnSkills(value: String, isBan: Bool) throws {
+        for place in Self.places {
+            try? FileManager.default.removeItem(at: url("home/.claude/remote-settings.json"))
+            try? FileManager.default.removeItem(at: url("profiles"))
+            try company(#"{"strictPluginOnlyCustomization": \#(value)}"#, in: place)
+            for options in [Set<Installer.Option>(), [.ideas]] {
+                said = []
+                try install(options)
+                #expect(said[0].contains(" is installed. Claude Code shows it below"))
+                #expect(said.count { $0.contains("~/.claude/bin/lowbeam --choices") } == (isBan ? 2 : 0))
+                #expect(said.contains { $0.contains("type /lowbeam") } == !isBan)
+            }
+        }
+    }
+
+    @Test("Everything else that a company sets is no reason to worry anybody")
+    func harmless() throws {
+        for place in Self.places {
+            try company(
+                #"{"allowManagedHooksOnly": false, "disableAllHooks": false, "statusLine": "x", "model": "opus"}"#,
+                in: place)
+        }
+        try install()
+        #expect(!said.contains { $0.contains("company") || $0.contains("does not show it") })
+    }
+
+    @Test("Claude Code also takes the word for yes, and so does this")
+    func bansInWords() throws {
+        try company(#"{"allowManagedHooksOnly": "True"}"#, in: "company/managed-settings.json")
+        try install()
+        #expect(said[1].contains("has set \"allowManagedHooksOnly\""))
+        said = []
+        try company(
+            #"{"allowManagedHooksOnly": "false", "strictPluginOnlyCustomization": "true"}"#,
+            in: "company/managed-settings.json")
+        try install()
+        #expect(said[0].contains("Claude Code shows it below"))
+        #expect(said.contains { $0.contains("There is no /lowbeam here") })
+    }
+
+    @Test("What is turned off, hidden or for somebody else on this Mac does not count")
+    func otherFiles() throws {
+        let ban = #"{"allowManagedHooksOnly": true}"#
+        try folder.write(ban, to: "company/managed-settings.d/old.json.off")
+        try folder.write(ban, to: "company/managed-settings.d/.10-hooks.json")
+        try company(ban, in: "profiles/somebody/com.anthropic.claudecode.plist")
+        try install()
+        #expect(said[0].contains("Claude Code shows it below"))
+    }
+
+    @Test("Of several sources only the first counts that sets anything, unless it says that they all do")
+    func ranking() throws {
+        let isBanned = {
+            self.said = []
+            try self.install()
+            return self.said[0].contains("does not show it")
+        }
+        try company(#"{"allowManagedHooksOnly": true}"#, in: "company/managed-settings.json")
+        try company(#"{"managedSourcesBehavior": "first-wins"}"#, in: "home/.claude/remote-settings.json")
+        #expect(try isBanned())
+        try company(#"{"model": "opus"}"#, in: "profiles/com.anthropic.claudecode.plist")
+        #expect(try !isBanned())
+        try company(
+            #"{"model": "opus", "managedSourcesBehavior": "merge"}"#, in: "profiles/com.anthropic.claudecode.plist")
+        #expect(try isBanned())
+        try company(#"{"model": "opus"}"#, in: "home/.claude/remote-settings.json")
+        #expect(try !isBanned())
+    }
+
+    @Test("Of the files of a company, the later ones count more, and of two profiles that of the user")
+    func laterFiles() throws {
+        try company(#"{"allowManagedHooksOnly": true}"#, in: "company/managed-settings.json")
+        try company(#"{"allowManagedHooksOnly": true}"#, in: "company/managed-settings.d/10-a.json")
+        try company(#"{"allowManagedHooksOnly": false}"#, in: "company/managed-settings.d/20-b.json")
+        try install()
+        #expect(said[0].contains("Claude Code shows it below"))
+        try company(#"{"allowManagedHooksOnly": false}"#, in: "profiles/com.anthropic.claudecode.plist")
+        try company(#"{"allowManagedHooksOnly": true}"#, in: "profiles/youngster/com.anthropic.claudecode.plist")
+        said = []
+        try install()
+        #expect(said[0].contains("does not show it"))
     }
 
     @Test("When something is in the way, nothing at all has changed, and it says what it is")

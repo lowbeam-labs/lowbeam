@@ -21,6 +21,8 @@ package struct StatusLine {
     var git: (_ directory: String, SessionReference) -> GitStatus?
     /// Adds what the session has cost to the ledger and says what all of them have.
     var spending: (CostLedger.Look) -> CostLedger.Totals
+    /// Who pays for a session, by how it gets to Claude.
+    var account: (StatusInput) -> String? = { _ in nil }
     /// What is worth building next where a session works. Nil when suggestions are turned off.
     var nextStep: (StatusInput) -> NextStep?
     /// What from the world of AI would help most there. Nil when upgrades are turned off.
@@ -93,7 +95,8 @@ package struct StatusLine {
             layout.spending = spending(
                 .init(
                     session: session, cost: cost, time: now, duration: duration,
-                    period: layout.activity?.counted ?? .session))
+                    period: layout.activity?.counted ?? .session,
+                    account: limits.isOnPlan == true ? nil : account(input)))
         }
         if let effort = input.effort, let session = input.session { rememberEffort(effort, session) }
         return layout.lines(columns: columns, limit: terminal.lineLimit(chosen: arrangement.height))

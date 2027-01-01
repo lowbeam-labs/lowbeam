@@ -17,7 +17,7 @@ struct Scenario: Sendable {
     var git: GitStatus?
     var pullRequestDetails: PullRequestDetails? = passing
     var activity = busy
-    var spending = CostLedger.Totals(today: 31.4, month: 310.2)
+    var spending = CostLedger.Totals(today: 31.4, month: 310.2, account: .init(cost: 310.2))
     /// How many points of the weekly limit the last hour has used, if that is known.
     private var weeklyPointsLately: Double?
     /// When a limit is not what the JSON says.
@@ -252,7 +252,8 @@ extension Scenario {
         Scenario(
             "One limit", #"{"rate_limits": {"seven_day": {"used_percentage": 41, "resets_at": 1800262800}}}"#),
         Scenario("No rate limits", #"{"rate_limits": null}"#),
-        Scenario("Limits not known yet").changed { $0.otherLimits = LimitReadings(areAwaited: true) },
+        Scenario("Limits not known yet").changed { $0.otherLimits = LimitReadings(awaited: .answer) },
+        Scenario("Limits are looked up").changed { $0.otherLimits = LimitReadings(awaited: .usage) },
         Scenario("Limit has reset").changed {
             $0.otherLimits = LimitReadings(known: [
                 .fiveHour: .reset, .sevenDay: .open(.init(percentage: 41, resetsAt: 1_800_262_800), nil),
@@ -446,7 +447,7 @@ extension Scenario {
             """,
             git: GitStatus(head: .branch("main"), changes: .init(), lines: .init(), ahead: 0, behind: 0)
         ).changed {
-            $0.otherLimits = LimitReadings(areAwaited: true)
+            $0.otherLimits = LimitReadings(awaited: .answer)
             $0.activity = Activity(totals: ConversationTotals())
         },
         Scenario(

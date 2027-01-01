@@ -49,6 +49,8 @@ case "--git" where CommandLine.arguments.count == 5:
         about: CommandLine.arguments[3], for: CommandLine.arguments[2], startedIn: CommandLine.arguments[4])
 case "--pull-request" where CommandLine.arguments.count == 3:
     Errand.lookUpPullRequest(at: CommandLine.arguments[2])
+case "--usage":
+    Errand.lookUpUsage(startedIn: CommandLine.arguments.dropFirst(2).first)
 case "--prices":
     Errand.fetchPrices()
 case "--sign-in" where (3...4).contains(CommandLine.arguments.count):
@@ -134,6 +136,8 @@ default:
                                            START, and waits longer than a status line can
                lowbeam --pull-request ADDRESS
                                            looks up what GitHub says about a pull request
+               lowbeam --usage [FOLDER]    looks up your limits with /usage, as for a session that was started in this
+                                           folder
                lowbeam --prices            looks up what the models cost
                lowbeam --sign-in SETTING [FOLDER]
                                            runs the command that your settings name for this, such as apiKeyHelper, or

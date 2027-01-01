@@ -22,7 +22,7 @@ enum LimitPace: Equatable {
     /// An average counts once a limit has been in use for a tenth of its window, or for half a day: before that, a few
     /// requests would decide it.
     private static let leastShare = 0.1
-    private static let leastTime = 12 * 3600.0
+    static let leastTime = 12 * 3600.0
 
     /// How long people work in a row.
     private static let stretch = 5 * 3600.0

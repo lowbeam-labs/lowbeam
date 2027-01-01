@@ -134,9 +134,10 @@ these:
 
 | You see | What to do |
 |---|---|
-| no status line at all | Claude Code shows one only in a folder that you trust, and never with `disableAllHooks` in your settings. A project can have a status line of its own, which comes first, and [so can a company](docs/guide.md#plans) |
+| no status line at all | Claude Code shows one only in a folder that you trust, and never with `disableAllHooks` in your settings. A project can have a status line of its own, which comes first, and [so can a company](docs/guide.md#in-a-company) |
+| no `/lowbeam` | some companies allow [no skills of your own](docs/guide.md#in-a-company). `~/.claude/bin/lowbeam --choices` says how to choose without it |
 | no `Build next` and no `AI upgrade` | type `/lowbeam turn on the ideas`. When the last try has failed, `~/.claude/bin/lowbeam --suggest` or `--scout` says why, in the folder of the project |
-| `none reported` behind the limits | Claude Code does not tell a status line of the limits of every [plan](docs/guide.md#plans) |
+| `Usage` in place of the limits | the account pays by use, see [Plans](docs/guide.md#plans). If `/usage` does show limits, unset `ANTHROPIC_API_KEY` when you have declined that key, and see whether `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` is set |
 | no line for the pull request, or none of its checks | it needs GitHub's own program: `gh auth status` says whether that is there and signed in. For GitLab it needs `glab`, see [Pull requests](docs/guide.md#pull-requests) |
 | no changes behind the branch | after an update of Xcode, and in a very large repository, they come some seconds later. In another repository than the one you started Claude in, there are none when its settings name programs, see [Changes](docs/guide.md#changes). Without git, only the name of the branch is known: `xcode-select --install` gets it |
 | `config.json is not valid JSON` | type `/lowbeam put my choices right`, or `~/.claude/bin/lowbeam --reset` in Terminal, which keeps a copy of the file |
@@ -152,9 +153,11 @@ that the installer has changed. What belongs to a session is deleted once you ha
 since. What git and GitHub have said a moment ago is in `~/Library/Caches/lowbeam`.
 
 Only former suggestions and AI upgrades leave your Mac: Claude is told them, so that it does not repeat them. What needs
-Claude, such as a suggestion, goes to Claude, as in every session. Apart from that, the status line gets three things
+Claude, such as a suggestion, goes to Claude, as in every session. Apart from that, the status line gets four things
 from the network, always in the background: six public pages with [AI news](docs/guide.md#ai-upgrades), the public price
-list of the models, and what GitHub knows about your pull request, which its own program asks for with your sign-in.
+list of the models, what GitHub knows about your pull request, which its own program asks for with your sign-in, and
+your limits where Claude Code does not tell a status line of them, [as on Team and Enterprise](docs/guide.md#plans). For
+those it has Claude Code ask, in the same way.
 
 ## More about it
 

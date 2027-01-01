@@ -54,6 +54,27 @@ struct Installation {
         LimitBook(cache: sessions, account: otherClaudeFolder, process: RunningProgram.claudeCode)
     }
 
+    private func signIn(startedIn start: String?) -> SignIn {
+        SignIn(environment: environment, helpers: Array(access(startedIn: start).helpers.keys))
+    }
+
+    /// What /usage knows for a session that was started in a folder. Nil when nobody wants to see limits, when nobody may
+    /// ask for them, and where there cannot be any.
+    func usage(startedIn start: String?) -> UsageDesk? {
+        guard configuration.arrangement.shows(.limits), !isOffline else { return nil }
+        let signIn = signIn(startedIn: start)
+        guard signIn.canBeLogin else { return nil }
+        return UsageDesk(
+            cache: sessions, book: limits, signIn: signIn,
+            openedAt: RunningProgram(id: RunningProgram.claudeCode)?.start,
+            ask: { launch(["--usage"] + [start].compactMap(\.self), in: "/") })
+    }
+
+    /// Who pays for such a session: all those that have the same folder of settings and get to Claude in the same way.
+    func account(startedIn start: String?) -> String {
+        ([otherClaudeFolder ?? ""] + signIn(startedIn: start).names).joined(separator: " ")
+    }
+
     var keyChoice: KeyChoice {
         KeyChoice(
             cache: sessions, account: otherClaudeFolder, hasKey: !(environment[KeyChoice.variable] ?? "").isEmpty)
@@ -116,21 +137,41 @@ struct Installation {
                 claudeFolder: claudeFolder, codebase: directory,
                 startedIn: reference.start ?? FileManager.default.currentDirectoryPath, home: environment["HOME"])
         }
+        prepareEnvironment(for: run.access, in: reference.start ?? directory ?? "/")
+        return run.command(program: Self.program)
+            .run(in: directory ?? NSTemporaryDirectory(), input: input, timeout: timeout)
+    }
+
+    /// Asks for the limits of whoever has started a session in a folder.
+    fileprivate func lookUpUsage(startedIn start: String?) {
+        guard let desk = usage(startedIn: start) else { return }
+        let access = access(startedIn: start)
+        prepareEnvironment(for: access, in: start ?? "/")
+        let command = UsageReport.command(settings: access.settings(program: Self.program))
+        var result = CommandResult.notStarted
+        // The night does not count when the Mac falls asleep in between.
+        let time = SuspendingClock().measure {
+            result = command.run(
+                in: NSTemporaryDirectory(), input: UsageReport.question, timeout: .seconds(UsageDesk.timeout))
+        }
+        desk.update(result, took: time / .seconds(1), now: Date())
+    }
+
+    /// Puts there what a run needs to sign in.
+    private func prepareEnvironment(for access: Access, in directory: String) {
         // Claude Code has passed them on already, and those of a project count more. They are only missing where it
         // keeps keys to itself, or somebody has typed this by hand.
-        for (name, value) in run.access.environment { setenv(name, value, 0) }
+        for (name, value) in access.environment { setenv(name, value, 0) }
         if keyChoice.isDeclined == true { unsetenv(KeyChoice.variable) }
-        if let helper = run.access.headersHelper,
+        if let helper = access.headersHelper,
             case .finished(succeeded: true, let output) =
-                Self.helper(helper).run(in: reference.start ?? directory ?? "/", timeout: .seconds(30)),
+                Self.helper(helper).run(in: directory, timeout: .seconds(30)),
             let headers = Access.headers(printed: Data(output))
         {
             let name = "ANTHROPIC_CUSTOM_HEADERS"
             let known = ProcessInfo.processInfo.environment[name].flatMap { $0.isEmpty ? nil : $0 }
             setenv(name, [known, headers].compactMap(\.self).joined(separator: "\n"), 1)
         }
-        return run.command(program: Self.program)
-            .run(in: directory ?? NSTemporaryDirectory(), input: input, timeout: timeout)
     }
 
     /// A command of the user, which can also be the path of a program. A key can be in it, so it is in the environment
@@ -160,6 +201,7 @@ struct Installation {
             isAdministrator: geteuid() == 0, program: URL(filePath: Self.program),
             bin: home.appending(path: ".claude/bin"),
             claudeFolder: claudeFolder,
+            company: CompanySettings(claudeFolder: claudeFolder),
             shellFile: (Self.shellFolder ?? home).appending(path: ".zshrc"),
             data: data, caches: cache.folder,
             claudeVersion: { Self.claudeVersion },
@@ -190,10 +232,12 @@ struct Installation {
         return codebase?.hasCode == true ? codebase : nil
     }
 
-    /// Adds what a run in the background has cost to the totals.
-    func recordCost(_ cost: Double) {
+    /// Adds what a run in the background has cost to the totals. It was for a session that was started in a folder.
+    func recordCost(_ cost: Double, startedIn start: String?) {
         let now = Date()
-        ledger.add(cost, on: CostLedger.Day(now, calendar: Self.calendar), at: now.timeIntervalSince1970)
+        ledger.add(
+            cost, on: CostLedger.Day(now, calendar: Self.calendar), at: now.timeIntervalSince1970,
+            for: account(startedIn: start))
     }
 
     var activity: ActivityDesk {
@@ -261,12 +305,15 @@ extension StatusLine {
             workingDirectory: FileManager.default.currentDirectoryPath,
             git: { installation.git.status(of: $0, for: $1, now: now) },
             spending: { installation.ledger.record($0, on: today) },
+            account: { installation.account(startedIn: $0.start) },
             nextStep: { installation.desk?.nextStep(for: $0, now: now) },
             upgrade: { installation.upgrades?.step(for: $0, now: now) },
             rememberEffort: { installation.efforts.record($0, of: $1, on: today) },
             subject: { installation.topics?.subject(of: $0, now: now) },
-            limits: {
-                let limits = installation.limits.readings(for: $0, now: now)
+            limits: { input in
+                let limits = installation.limits.readings(for: input, now: now) {
+                    installation.usage(startedIn: input.start)?.readings(answeredAt: $0, loggedInAt: $1, now: now)
+                }
                 installation.keyChoice.note(isOnPlan: limits.isOnPlan)
                 return limits
             },
@@ -322,6 +369,10 @@ package enum Errand {
         Installation().pullRequests.update(address, now: Date()) { $0.run(in: "/", timeout: PullRequestDesk.timeout) }
     }
 
+    package static func lookUpUsage(startedIn start: String?) {
+        Installation().lookUpUsage(startedIn: start)
+    }
+
     package static func fetchPrices() {
         Installation().prices.update(now: Date())
     }
@@ -345,7 +396,7 @@ extension TopicFinder {
         return TopicFinder(
             model: model,
             run: { installation.run($0, $1, in: nil, for: reference, timeout: timeout) },
-            recordCost: installation.recordCost,
+            recordCost: { installation.recordCost($0, startedIn: reference.start) },
             desk: desk)
     }
 }
@@ -391,7 +442,7 @@ extension Suggester {
             rules: UserRules.general(claudeFolder: installation.claudeFolder),
             model: model,
             run: { installation.run($0, $1, in: $2, for: reference, timeout: timeout) },
-            recordCost: installation.recordCost,
+            recordCost: { installation.recordCost($0, startedIn: reference.start) },
             asked: RunningProgram.this?.start ?? Date())
     }
 }
@@ -428,6 +479,6 @@ extension UpgradeScout {
             messages: reference.messages,
             model: model,
             run: { installation.run($0, $1, in: $2, for: reference, timeout: timeout) },
-            recordCost: installation.recordCost)
+            recordCost: { installation.recordCost($0, startedIn: reference.start) })
     }
 }

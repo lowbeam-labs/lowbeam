@@ -86,6 +86,7 @@ package struct Installer {
     var bin: URL
     /// Where Claude Code has its settings and skills.
     var claudeFolder: URL
+    var company: CompanySettings
     var shellFile: URL
     var data: URL
     var caches: URL
@@ -182,33 +183,56 @@ package struct Installer {
         // Nothing is said before all of it is done. Then every word is true, and whoever reads only the first line,
         // with which this program ends, has everything all the same.
         let changed = try changes.compactMap(apply)
-        say(
-            "Lowbeam \(Version.current) is installed. Claude Code shows it below the input field within seconds, also in "
-                + "the sessions that are open.")
+        if let obstacle = obstacle(in: old) {
+            say("Lowbeam \(Version.current) is installed, but Claude Code does not show it.")
+            say(obstacle)
+        } else {
+            say(
+                "Lowbeam \(Version.current) is installed. Claude Code shows it below the input field within seconds, also "
+                    + "in the sessions that are open.")
+        }
         changed.forEach(say)
         if former != nil { say("The status line that you had before comes back when you remove this one.") }
-        if old.content["disableAllHooks"] as? Bool == true {
-            say(
-                "But your settings have \"disableAllHooks\", and with that Claude Code shows no status line. Take it out "
-                    + "of \(short(settings.file)) to see this one.")
-        }
-        sayWhatClaudeSays(by: choices)
-        say("To change what you see, type /lowbeam in Claude Code and say how you want it.")
+        let hasSkills = !company.bansSkills
+        sayWhatClaudeSays(by: choices, hasSkills: hasSkills)
+        say(
+            hasSkills
+                ? "To change what you see, type /lowbeam in Claude Code and say how you want it."
+                : "To change what you see, run \(short(place)) --choices, which says how. There is no /lowbeam here, "
+                    + "because your company has set \"\(CompanySettings.pluginsOnly)\" for Claude Code.")
         say("To remove it: \(removal(from: claudeFolder))")
     }
 
-    private func sayWhatClaudeSays(by choices: JSONText?) {
+    /// Why Claude Code does not show it, and who can change that.
+    private func obstacle(in settings: JSONText) -> String? {
+        guard let ban = company.ban else {
+            return settings.content["disableAllHooks"] as? Bool == true
+                ? "Your settings have \"disableAllHooks\", and with that Claude Code shows no status line. Take it out of "
+                    + "\(short(settingsFile)) to see this one." : nil
+        }
+        let reason =
+            switch ban {
+            case .onlyTheirs: "has set \"\(ban.rawValue)\", which allows no status line but one of the company."
+            case .off: "has set \"\(ban.rawValue)\", which turns off every status line."
+            case .theirs: "has a status line of its own, and Claude Code shows only that one."
+            }
+        return "Your company \(reason) Only an administrator of your company can change that."
+    }
+
+    private func sayWhatClaudeSays(by choices: JSONText?, hasSkills: Bool) {
         guard let choices else { return say(Configuration.Failure.isDamaged.description) }
         let configuration = Configuration(json: choices.data)
         let models = [configuration.topicModel, configuration.suggestionModel, configuration.upgradeModel]
         let words = ["what a session is about", "what to build next", "which news would help"]
         let on = zip(words, models).filter { $1 != nil }.map(\.0)
         let list = (on.isEmpty ? words : on).formatted(.list(type: .and).locale(Locale(identifier: "en_GB")))
+        let way = { (change: String) in
+            hasSkills ? "type /lowbeam turn \(change) the ideas" : "see \(short(place)) --choices"
+        }
         say(
             on.isEmpty
-                ? "Claude can also say \(list). That costs some cents an hour, and more in a new project. To start it, type "
-                    + "/lowbeam turn on the ideas"
-                : "Claude says \(list). To stop that, type /lowbeam turn off the ideas")
+                ? "Claude can also say \(list). That costs some cents an hour, and more in a new project. To start it, "
+                    + way("on") : "Claude says \(list). To stop that, " + way("off"))
     }
 
     /// The new one has to work before it takes the place of the old one. macOS checks a program when it starts for the

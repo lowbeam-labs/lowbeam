@@ -21,8 +21,8 @@ touch $scratch/scripts/daily/report.py $home/Downloads/{script.py,tool/Package.s
 cp $program $home/.claude/bin/lowbeam
 cp ${0:A:h:h}/claude.zsh $home/.claude/bin/claude.zsh
 print '{"suggestions": "sonnet", "topics": "haiku"}' > $data/config.json
-# Asked for a topic, it answers with one and keeps what it was given; asked for a suggestion, with the next idea. Otherwise
-# it says what it was started with.
+# Asked for a topic, it answers with one and keeps what it was given; asked for the limits, with what the test wants; asked
+# for a suggestion, with the next idea. Otherwise it says what it was started with.
 cat > $scratch/tools/claude <<STANDIN
 #!/bin/sh
 if [ "\$1" != --print ] && [ "\$1" != --version ]; then
@@ -45,6 +45,11 @@ case "\$*" in --version) echo "2.1.355 (Claude Code)"; exit;; esac
 case "\$*" in *'"topic"'*)
   cat >> $scratch/heard
   echo '{"structured_output": {"topic": "Rain map"}, "total_cost_usd": 0.001}'
+  exit;;
+esac
+case "\$*" in *stream-json*)
+  echo "\$(cat) with \$ANTHROPIC_CUSTOM_HEADERS" >> $scratch/usages
+  cat $scratch/usage
   exit;;
 esac
 number=\$(ls $runs | wc -l | tr -d ' ')
@@ -177,16 +182,29 @@ print '{}' > $data/config.json; compact $scratch/app
 check "without a model for them there are none" 'idle && (($(count) == total)) && [[ "$(refresh s $scratch/app max)" != *"Build next"* ]]'
 
 # What Claude Code reports of the limits and of the context, from the first look at a session on.
-report() { # report <session> <milliseconds it has waited for answers> <limits> [more fields]
+report() { # [spent=dollars] report <session> <milliseconds it has waited for answers> <limits> [more fields]
   local cache=null; (($2)) && cache='{}'
   print -r -- "{\"session_id\": \"$1\", \"workspace\": {\"current_dir\": \"$scratch/app\", \"project_dir\": \"$scratch/app\"},
-    \"cost\": {\"total_cost_usd\": 1, \"total_duration_ms\": 1000, \"total_api_duration_ms\": $2}, \"prompt_cache\": $cache,
+    \"cost\": {\"total_cost_usd\": ${spent:-1}, \"total_duration_ms\": 1000, \"total_api_duration_ms\": $2}, \"prompt_cache\": $cache,
     \"rate_limits\": $3$4}" | lowbeam
 }
 week="\"seven_day\": {\"used_percentage\": 41, \"resets_at\": $((EPOCHSECONDS + 259200))}"
 check "nobody knows the limits before the first answer" \
   '[[ "$(report l1 0 null)" == *"⏳ Limits not known yet – the next answer will tell"* ]]'
-check "  and with some plans not after it either" '[[ "$(report l1 3 null)" == *"⏳ Limits none reported – see /usage"* ]]'
+limit() { print -r -- "{\"kind\": \"$1\", \"percent\": $2, \"resets_at\": \"$(date -u -r $((EPOCHSECONDS + $3)) +%FT%TZ)\"}"; }
+print -r -- "{\"usage_report\": {\"rate_limits\": {\"limits\": [$(limit session 13 14400), $(limit weekly_all 20 259200)]}}}" > $scratch/usage
+check "  and on Team and Enterprise, nobody is told of them with it, so Claude Code is asked" \
+  '[[ "$(report l1 3 null)" == *"⏳ Limits not known yet – Claude Code is looking them up"* ]] &&
+    soon "[[ \"\$(report l1 3 null)\" == *\"⏳ 5-hour limit [█░░░░░░░░░] 13% – \"*\"⏳ Weekly limit [██░░░░░░░░] 20% – \"* ]]"'
+check "  once for all sessions, and without a model" \
+  '[[ "$(report team 0 null)$(report team 3 null)" == *"⏳ 5-hour limit [█░░░░░░░░░] 13% – "* && "$(<$scratch/usages)" == "/usage with " ]]'
+print -r -- '{"customHeadersHelper": "echo {\\\"X-Folder\\\": \\\"${PWD##*/}\\\"}"}' > $home/.claude/settings.json
+check "  with the headers that a gateway needs, made where the session was started" \
+  '(export CLAUDE_CODE_OAUTH_TOKEN=made-up; report token 0 null; report token 3 null) > /dev/null; soon "[[ \"\$(tail -1 $scratch/usages)\" == \"/usage with X-Folder: app\" ]]"'
+rm $home/.claude/settings.json
+check "  and where a company wants no traffic, nobody is asked, and the line says what was used" \
+  '[[ "$(export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1; report calm 0 null; spent=1.25 report calm 3 null)" == *"⏳ Usage \$0.25 since "* ]] &&
+    idle && (($(wc -l < $scratch/usages) == 2))'
 check "a limit says where it is heading, and what that goes by" \
   '[[ "$(report l1 5 "{$week}")" == *"] 41% – on track for 71% based on your average usage since "*", resets in 2d 23h ("* ]]'
 check "a new session does not know them yet, whatever others know" '[[ "$(report l2 0 null)" == *"⏳ Limits not known yet – the next answer will tell"* ]]'
@@ -537,7 +555,7 @@ paid() { # paid <session> <folder> <answers so far, in milliseconds> <limits> [r
     \"transcript_path\": \"$scratch/$1.jsonl\", \"cost\": {\"total_api_duration_ms\": $3}, \"rate_limits\": $4, \"prompt_cache\": $cache,
     \"context_window\": {\"total_input_tokens\": $3}}" | ANTHROPIC_API_KEY=made-up-key lowbeam
 }
-mkdir -p $scratch/{plan,plan2,use}/.git; number=$(count); weekly="{\"seven_day\": {\"used_percentage\": 5, \"resets_at\": $((EPOCHSECONDS + 90000))}}"
+mkdir -p $scratch/{plan,plan2,use}/.git; number=$(count) asked=$(wc -l < $scratch/usages); weekly="{\"seven_day\": {\"used_percentage\": 5, \"resets_at\": $((EPOCHSECONDS + 90000))}}"
 check "with a key in the environment, nobody pays for anything before it is clear with what" \
   '[[ "$(paid p1 plan 0 null)" == *"💡 Build next an idea follows in a few minutes"* ]] && idle && (($(count) == number))'
 paid p1 plan 9 $weekly > /dev/null
@@ -547,6 +565,9 @@ check "  one that is resumed has not heard of its limits yet" '[[ "$(paid p2 pla
 check "  so the next session still knows it from the beginning" \
   '[[ "$(paid p3 plan2 0 null)" == *"finding an idea…"* ]] && soon "((\$(count) == number + 2))" && grep -qx "key: " $runs/$((number + 1))'
 check "  until an answer tells of none" '[[ "$(paid p2 plan 10 null)" == *"⏳ Limits none reported"* ]]'
+check "  and then the line says what was used with this key, and with nothing else" \
+  '[[ "$(export ANTHROPIC_API_KEY=made-up-key; report keyed 0 null; spent=3.5 report keyed 3 null)" == *"⏳ Usage \$2.50 since "*"💰 Cost \$3.50 this session / all sessions: \$"* ]]'
+check "  and nobody has asked Claude Code for limits that a key cannot have" 'idle && (($(wc -l < $scratch/usages) == asked))'
 check "  and then the background goes by the key, too" \
   'soon "[[ \"\$(paid p4 use 0 null)\" == *\"Build next idea\"* ]]" && grep -qx "key: made-up-key" $runs/$((number + 2))'
 

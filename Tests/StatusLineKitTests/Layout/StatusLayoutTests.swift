@@ -237,7 +237,8 @@ struct StatusLayoutTests {
     func totals(spending: CostLedger.Totals, expected: String) throws {
         let input = try #require(StatusInput(json: Data(#"{"cost": {"total_cost_usd": 3}}"#.utf8)))
         let layout = StatusLayout(
-            input: input, spending: spending, now: Scenario.now.timeIntervalSince1970, calendar: Scenario.calendar)
+            input: input, spending: spending, now: Scenario.now.timeIntervalSince1970, calendar: Scenario.calendar,
+            limits: .init(awaited: .answer))
         let line = layout.lines(columns: 200).last?.text
         #expect(line == "💰 Cost         $3.00 this session" + expected)
     }
@@ -267,8 +268,10 @@ struct StatusLayoutTests {
         var activity = Activity()
         activity.counted = .since(now - 5)
         let cost = { (spending: CostLedger.Totals, columns: Int) in
-            StatusLayout(input: input, activity: activity, spending: spending, now: now, calendar: Scenario.calendar)
-                .cost.line(columns: columns).text
+            StatusLayout(
+                input: input, activity: activity, spending: spending, now: now, calendar: Scenario.calendar,
+                limits: .init(awaited: .answer)
+            ).cost.line(columns: columns).text
         }
         let first = CostLedger.Totals(month: 7, monthBegins: .moment(now - 60))
         let start = "💰 Cost         $3.00"
@@ -355,10 +358,159 @@ struct StatusLayoutTests {
             return layout.lines(columns: 200).last?.text
         }
         #expect(
-            try text(.init(areAwaited: true)) == "⏳ Limits       not known yet – the next answer will tell")
+            try text(.init(awaited: .answer)) == "⏳ Limits       not known yet – the next answer will tell")
+        #expect(
+            try text(.init(awaited: .usage)) == "⏳ Limits       not known yet – Claude Code is looking them up")
         #expect(
             try text(.init(known: [.sevenDay: .reset, .fiveHour: .reset]))
                 == "⏳ Weekly limit has reset")
+    }
+
+    /// The lines about limits and cost in a wide window, where there are no limits that anybody knows of.
+    private func usage(
+        _ spending: CostLedger.Totals, account: CostLedger.Totals.Month? = nil,
+        now: Double = Scenario.now.timeIntervalSince1970, columns: Int = 300
+    ) throws -> [String] {
+        let input = try #require(StatusInput(json: Data(#"{"cost": {"total_cost_usd": 1.5}}"#.utf8)))
+        var layout = StatusLayout(input: input, now: now, calendar: Scenario.calendar)
+        layout.spending = spending
+        // Most people have one account.
+        let since: Double? = if case .moment(let time) = spending.monthBegins { time } else { nil }
+        layout.spending.account =
+            account ?? spending.month.map { .init(cost: $0, begins: spending.monthBegins, since: since) }
+        layout.arrangement = Arrangement(lines: [.limits, .cost], hasRightSide: false)
+        return layout.lines(columns: columns).map(\.text)
+    }
+
+    @Test("Without limits, it says what the month has cost and what it is going to be, and the cost does not repeat it")
+    func usageOfAMonth() throws {
+        // At 8:00 AM on January 15, 344 of 744 hours are over.
+        #expect(
+            try usage(.init(today: 31.4, month: 310.2)) == [
+                "⏳ Usage        $310.20 this month – on track for $671 by Jan 31 based on your average usage",
+                "💰 Cost         $1.50 this session / all sessions: $31.40 today",
+            ])
+        #expect(try usage(.init(today: 31.4, month: 310.2), columns: 70)[0].hasSuffix("on track for $671 by Jan 31"))
+        #expect(try usage(.init(today: 31.4, month: 310.2), columns: 60)[0].hasSuffix("this month – on track for $671"))
+        #expect(try usage(.init(today: 31.4, month: 310.2), columns: 40)[0] == "⏳ Usage        $310.20 this month")
+        #expect(
+            try usage(.init(today: 0, month: 0)) == [
+                "⏳ Usage        $0.00 this month", "💰 Cost         $1.50 this session / all sessions: $0.00 today",
+            ])
+        // Without a session, there is nothing to say about limits either.
+        #expect(try usage(.init()) == ["💰 Cost         $1.50 this session"])
+    }
+
+    @Test("With several accounts on one Mac, it is about the one of the session, and the cost is about all of them")
+    func usageOfOneAccount() throws {
+        #expect(
+            try usage(.init(today: 31.4, month: 310.2), account: .init(cost: 34.4)) == [
+                "⏳ Usage        $34.40 this month – on track for $75 by Jan 31 based on your average usage",
+                "💰 Cost         $1.50 this session / all sessions: $31.40 today, $310.20 this month",
+            ])
+        // It can have begun later than the others.
+        let account = CostLedger.Totals.Month(
+            cost: 104, begins: .day(.init(rawValue: 20_270_111)), since: Scenario.now.timeIntervalSince1970 - 104 * 3600
+        )
+        #expect(
+            try usage(.init(today: 31.4, month: 310.2), account: account)[0]
+                == "⏳ Usage        $104.00 since Jan 11 – on track for $504 by Jan 31 based on your average usage")
+        // The same number is not said twice, however it was added up.
+        #expect(
+            try usage(.init(today: 1, month: 0.1 + 0.2), account: .init(cost: 0.3))[1]
+                == "💰 Cost         $1.50 this session / all sessions: $1.00 today")
+    }
+
+    @Test("What counts since a later day is only spread over the time since then, and half a day is too early for that")
+    func usageSince() throws {
+        let now = Scenario.now.timeIntervalSince1970
+        // It counts since 8:00 PM of January 11, which is 84 hours ago, and 400 are left.
+        let yesterday = { (hours: Double) in
+            CostLedger.Totals.Month(
+                cost: hours, begins: .day(.init(rawValue: 20_270_111)), since: now - hours * 3600)
+        }
+        #expect(
+            try usage(.init(today: 1, month: 500), account: yesterday(84))[0]
+                == "⏳ Usage        $84.00 since Jan 11 – on track for $484 by Jan 31 based on your average usage")
+        // The day before can have been only an hour ago.
+        #expect(
+            try usage(.init(today: 1, month: 500), account: yesterday(9))[0]
+                == "⏳ Usage        $9.00 since Jan 11 – too early for an estimate")
+        #expect(
+            try usage(.init(month: 12, monthBegins: .moment(now - 12 * 3600)))[0]
+                == "⏳ Usage        $12.00 since yesterday – on track for $412 by Jan 31 based on your average usage")
+        #expect(
+            try usage(.init(month: 12, monthBegins: .moment(now - 12 * 3600 + 1)))[0]
+                == "⏳ Usage        $12.00 since 8:00 PM – too early for an estimate")
+        // On the first of February, half an hour before noon and at noon.
+        #expect(
+            try usage(.init(today: 5, month: 5), now: 1_801_481_400)[0]
+                == "⏳ Usage        $5.00 this month – too early for an estimate")
+        #expect(
+            try usage(.init(today: 5, month: 5), now: 1_801_483_200)[0]
+                == "⏳ Usage        $5.00 this month – on track for $280 by Feb 28 based on your average usage")
+    }
+
+    @Test(
+        "An estimate is never lower than what is spent already, and small ones have cents",
+        arguments: [(0.1, "$0.22"), (1.45, "$3.14"), (4.62, "$9.99"), (4.63, "$11"), (310.2, "$671"), (310, "$671")])
+    func estimates(spent: Double, estimate: String) throws {
+        #expect(try usage(.init(today: 0, month: spent))[0].contains(" – on track for \(estimate) by Jan 31"))
+    }
+
+    @Test("At the end of a month, the estimate is what is spent, and not a dollar less")
+    func lastHour() throws {
+        // On January 31 at 11:59 PM.
+        #expect(
+            try usage(.init(today: 0, month: 12.45), now: 1_801_439_940)[0].contains(
+                "$12.45 this month – on track for $13"))
+    }
+
+    @Test("Whoever has left out the cost sees no dollars with the limits, and the month is always on one line")
+    func chosenLines() throws {
+        let input = try #require(StatusInput(json: Data(#"{"cost": {"total_cost_usd": 1.5}}"#.utf8)))
+        let lines = { (names: [LineName], height: Int?) in
+            var layout = StatusLayout(
+                input: input, activity: Activity(), now: Scenario.now.timeIntervalSince1970, calendar: Scenario.calendar
+            )
+            layout.spending = .init(today: 1, month: 2, account: .init(cost: 2))
+            layout.arrangement = Arrangement(lines: names, hasRightSide: false, height: height)
+            return layout.lines(columns: 200, limit: height ?? .max).map(\.text)
+        }
+        let cost = "💰 Cost         $1.50 this session / all sessions: $1.00 today"
+        #expect(lines([.limits], nil) == ["⏳ Limits       none reported – see /usage"])
+        #expect(lines([.cost], nil) == [cost + ", $2.00 this month"])
+        #expect(lines([.cost, .limits], nil)[0] == cost)
+        #expect(lines([.cost, .limits], 1) == [cost + ", $2.00 this month"])
+    }
+
+    @Test("Whoever has turned off the line about limits still sees the month with the cost")
+    func monthWithoutLimits() throws {
+        let input = try #require(StatusInput(json: Data(#"{"cost": {"total_cost_usd": 1.5}}"#.utf8)))
+        var layout = StatusLayout(
+            input: input, activity: Activity(), now: Scenario.now.timeIntervalSince1970, calendar: Scenario.calendar)
+        layout.spending = .init(today: 1, month: 2, account: .init(cost: 2))
+        layout.arrangement = Arrangement(lines: [.cost])
+        #expect(
+            layout.lines(columns: 200).map(\.text) == [
+                "💰 Cost         $1.50 this session / all sessions: $1.00 today, $2.00 this month"
+            ])
+    }
+
+    @Test(
+        "How old the limits are is worth a warning once it is more than usual for them",
+        arguments: [(1799.0, 1800.0, "🔄"), (1800, 1800, "🟡"), (4199, 4200, "🔄"), (4200, 4200, "🟡")])
+    func age(seconds: Double, staleAfter: Double, icon: String) throws {
+        let now = Scenario.now.timeIntervalSince1970
+        var limits = LimitReadings(known: [
+            .fiveHour: .open(.init(percentage: 5, resetsAt: now + 9000), nil),
+            .sevenDay: .open(.init(percentage: 5, resetsAt: now + 90_000), nil),
+        ])
+        (limits.lookedUpAt, limits.staleAfter) = (now - seconds, staleAfter)
+        let input = try #require(StatusInput(json: Data("{}".utf8)))
+        let layout = StatusLayout(
+            input: input, activity: Activity(), now: now, calendar: Scenario.calendar, limits: limits)
+        #expect(layout.lines(columns: 200).map(\.text).joined().contains("\(icon) limits updated "))
     }
 
     @Test("An estimate says what it is based on, because the average and the last hour can be far apart")

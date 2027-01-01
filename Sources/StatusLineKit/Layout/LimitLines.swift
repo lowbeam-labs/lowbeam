@@ -6,19 +6,8 @@ extension StatusLayout {
         let known = LimitKind.allCases.compactMap { kind in limits.known[kind].map { (kind, $0) } }
         let (sides, isWarning) = health(in: known.count)
         guard !known.isEmpty else {
-            // Claude Code only tells of those of some plans, and that with an answer:
-            // https://code.claude.com/docs/en/statusline#available-data
-            guard limits.areAwaited || activity != nil else { return [] }
-            let (text, hint) =
-                limits.areAwaited
-                ? ("not known yet", "the next answer will tell") : ("none reported", "see /usage")
-            return [
-                LineLayout(
-                    left: [
-                        Segment.label(LimitKind.icon, "Limits"), Segment([Run(text, .quiet)]),
-                        Segment(.hint, after: Gauge.dash, [Run(hint, .quiet)]),
-                    ], right: sides.first ?? [], details: [.hint])
-            ]
+            guard let left = usage ?? noLimits else { return [] }
+            return [LineLayout(left: left, right: sides.first ?? [], details: [.outlookBasis, .resetTime, .hint])]
         }
         return known.enumerated().map { index, limit in
             // That the numbers cannot be trusted matters more than all but how much is used, and when that is too much.
@@ -29,6 +18,21 @@ extension StatusLayout {
                 rightDetails: [.limits], details: [.resetClock, .outlookBasis] + (isPressing ? others : []),
                 dropOrder: isPressing ? [] : others)
         }
+    }
+
+    /// That nobody knows of any, and who can tell. Nil where there is no session.
+    private var noLimits: [Segment]? {
+        let (text, hint): (String, String)
+        switch limits.awaited {
+        case .answer: (text, hint) = ("not known yet", "the next answer will tell")
+        case .usage: (text, hint) = ("not known yet", "Claude Code is looking them up")
+        case nil where activity != nil: (text, hint) = ("none reported", "see /usage")
+        case nil: return nil
+        }
+        return [
+            Segment.label(LimitKind.icon, "Limits"), Segment([Run(text, .quiet)]),
+            Segment(.hint, after: Gauge.dash, [Run(hint, .quiet)]),
+        ]
     }
 
     private func segments(for reading: LimitReadings.Reading, _ kind: LimitKind) -> [Segment] {
@@ -87,9 +91,6 @@ extension StatusLayout {
         ]
     }
 
-    /// Usage data that is older than this is worth a warning.
-    private static let staleness = 1800.0
-
     /// Whether the API answers and how fast, and how old what it has said about the limits is: for one line, or one
     /// below the other for several. It also says whether that is worth a warning.
     private func health(in lines: Int) -> (sides: [[Segment]], isWarning: Bool) {
@@ -121,7 +122,7 @@ extension StatusLayout {
             return (sides(state, nil), true)
         }
         guard let updated else { return ([[Segment([.icon("⚪"), Run("no answer yet", .quiet)])]], false) }
-        guard now - updated < Self.staleness else {
+        guard now - updated < limits.staleAfter else {
             // Only what is said about the limits can be wrong by now.
             let time = "\(Reading.duration(seconds: now - updated)) ago"
             return ([isAboutLimits ? age(time, "🟡", .state(.warning)) : age(time, "⚪", .quiet)], isAboutLimits)

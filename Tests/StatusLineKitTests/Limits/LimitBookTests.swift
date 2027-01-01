@@ -53,7 +53,7 @@ struct LimitBookTests {
         _ = try look("b", hour: 1 / 3, weekly: (82, 50))
         let idle = try look("a", hour: 0.5, weekly: (80, 50))
         #expect(percentage(.sevenDay, idle) == 82)
-        #expect(!idle.areAwaited)
+        #expect(idle.awaited == nil)
         #expect(idle.isOnPlan == true)
         #expect(trend(idle)?.lately(now: start.timeIntervalSince1970 + 1800)?.rate == 2.0 / 1800)
     }
@@ -117,14 +117,59 @@ struct LimitBookTests {
 
     @Test("A session without an answer does not know the limits yet, and after one it knows whether there are any")
     func awaited() throws {
-        #expect(try look("new", hour: 0, answers: 0) == LimitReadings(areAwaited: true))
+        #expect(try look("new", hour: 0, answers: 0) == LimitReadings(awaited: .answer))
         _ = try look("a", hour: 0, weekly: (10, 50))
-        #expect(try look("new", hour: 1, answers: 0) == LimitReadings(areAwaited: true))
+        #expect(try look("new", hour: 1, answers: 0) == LimitReadings(awaited: .answer))
         // Whoever pays by use has none, and of those of some plans Claude Code says nothing.
         #expect(try look("new", hour: 2, answers: 9) == LimitReadings(isOnPlan: false))
         #expect(try look("new", hour: 3, answers: 9) == LimitReadings(isOnPlan: false))
-        #expect(try look("newer", hour: 51, answers: 0) == LimitReadings(areAwaited: true))
+        #expect(try look("newer", hour: 51, answers: 0) == LimitReadings(awaited: .answer))
         #expect(try look(nil, hour: 52, answers: 0) == LimitReadings())
+    }
+
+    @Test("Somebody else is only asked when an answer has told of no limits, and is told when that was")
+    func others() throws {
+        var asked: [Double] = []
+        var logins: [Double?] = []
+        let known = LimitReadings(known: [.sevenDay: .open(.init(percentage: 4), nil)])
+        let look = { (session: String, hour: Double, answers: Int, limits: String) in
+            let json = """
+                {
+                  "session_id": "\(session)", "cost": {"total_api_duration_ms": \(answers)},
+                  "prompt_cache": \(answers == 0 ? "null" : "{}"), "rate_limits": \(limits)
+                }
+                """
+            let input = try #require(StatusInput(json: Data(json.utf8)))
+            return book.readings(for: input, now: start + hour * 3600) { answeredAt, loggedInAt in
+                asked.append((answeredAt - start.timeIntervalSince1970) / 3600)
+                logins.append(loggedInAt.map { ($0 - start.timeIntervalSince1970) / 3600 })
+                return known
+            }
+        }
+        #expect(try look("team", 0, 0, "null") == LimitReadings(awaited: .answer))
+        #expect(asked.isEmpty)
+        #expect(try look("team", 1, 9, "null") == LimitReadings(known: known.known, isOnPlan: false))
+        #expect(try look("team", 2, 9, "null").known == known.known)
+        #expect(try look("team", 3, 12, "null").known == known.known)
+        #expect(asked == [1, 1, 3])
+        // With /login, Claude Code counts the time for its answers anew.
+        _ = try look("team", 3.5, 2, "null")
+        _ = try look("team", 3.75, 6, "null")
+        #expect(asked == [1, 1, 3, 3.5, 3.75])
+        #expect(logins == [nil, nil, nil, 3.5, 3.5])
+        let input = try #require(
+            StatusInput(
+                json: Data(#"{"session_id": "team", "prompt_cache": {}, "cost": {"total_api_duration_ms": 13}}"#.utf8)))
+        #expect(
+            book.readings(for: input, now: start + 4 * 3600) { _, _ in LimitReadings(awaited: .usage) }
+                == LimitReadings(awaited: .usage, isOnPlan: false))
+
+        asked = []
+        let week = #"{"seven_day": {"used_percentage": 41, "resets_at": \#(start.timeIntervalSince1970 + 90_000)}}"#
+        _ = try look("max", 0, 0, "null")
+        #expect(percentage(.sevenDay, try look("max", 1, 9, week)) == 41)
+        #expect(try look("max", 2, 9, "null").awaited == .answer)
+        #expect(asked.isEmpty)
     }
 
     @Test(
@@ -135,7 +180,7 @@ struct LimitBookTests {
         let next = LimitBook(cache: book.cache, process: 8)
         for (hour, answers) in [(1, 0), (1.1, answers)] {
             #expect(
-                try look(hour: hour, answers: answers, isResumed: true, book: next) == LimitReadings(areAwaited: true))
+                try look(hour: hour, answers: answers, isResumed: true, book: next) == LimitReadings(awaited: .answer))
         }
         #expect(
             try look("b", hour: 51, answers: answers, isResumed: true, book: next)
@@ -148,7 +193,7 @@ struct LimitBookTests {
 
     @Test("Whoever sees an idle session for the first time cannot say whether it has never had a limit")
     func firstLook() throws {
-        for hour in [0.0, 1] { #expect(try look(hour: hour, answers: 9) == LimitReadings(areAwaited: true)) }
+        for hour in [0.0, 1] { #expect(try look(hour: hour, answers: 9) == LimitReadings(awaited: .answer)) }
         #expect(try look(hour: 2, answers: 10) == LimitReadings(isOnPlan: false))
     }
 

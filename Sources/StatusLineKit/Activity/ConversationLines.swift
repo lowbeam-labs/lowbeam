@@ -299,8 +299,5 @@ struct ConversationLines {
 
     private static func time(of entry: JSONObject) -> Double? { entry.string("timestamp").flatMap(seconds) }
 
-    private static func seconds(_ text: String) -> Double? {
-        let style = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
-        return ((try? style.parse(text)) ?? (try? Date(text, strategy: .iso8601)))?.timeIntervalSince1970
-    }
+    private static func seconds(_ text: String) -> Double? { Date(timestamp: text)?.timeIntervalSince1970 }
 }

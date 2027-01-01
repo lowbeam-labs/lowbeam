@@ -20,7 +20,8 @@ What to look for:
   has to take exactly that away again.
 
 What the program does on a Mac: it reads what Claude Code hands to it, the settings of Claude Code and the file of the
-conversation, asks `git` and `gh`, and fetches [a few public pages](README.md#your-data). If you want ideas, it also
-starts `claude` in the background, with the helpers that your settings name for signing in, and hands it your
-`CLAUDE.md`, what Claude has saved about the project, and the names of what you have set up. It needs no rights of an
-administrator, the installer says no to `sudo`, and no process of it stays behind.
+conversation, asks `git` and `gh`, and fetches [a few public pages](README.md#your-data). It also starts `claude` in the
+background, with the helpers that your settings name for signing in: to ask for [your limits](docs/guide.md#plans), and
+for ideas, if you want them. For an idea, it hands it the last messages of the session, your `CLAUDE.md`, what Claude
+has saved about the project, and the names of what you have set up. It needs no rights of an administrator, the
+installer says no to `sudo`, and no process of it stays behind.
