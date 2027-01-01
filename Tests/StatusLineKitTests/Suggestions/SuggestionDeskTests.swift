@@ -387,7 +387,11 @@ struct SuggestionDeskTests {
         try log().add("previews")
         #expect(throws: Suggester.Failure.isAnother) { try desk.settle("a", in: "/", now: time(1)) }
         #expect(try look(minute: 1) == .suggestion("previews"))
-        // Another session has not been told about any, so it means the one that it shows.
+        // One that was told that there is none has found an idea of its own, and does not mean this one.
+        #expect(throws: Suggester.Failure.noneYet) { try desk.newest(of: "c", in: path("other")) }
+        try log("other").add("maps")
+        #expect(throws: Suggester.Failure.isAnother) { try desk.settle("c", in: path("other"), now: time(1)) }
+        // Another session has not asked for any, so it means the one that it shows.
         _ = try look("b", minute: 1)
         try desk.settle("b", in: "/", now: time(2))
         #expect(try look(minute: 2) == .awaited)

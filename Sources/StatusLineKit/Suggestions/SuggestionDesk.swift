@@ -85,12 +85,14 @@ package struct SuggestionDesk {
             shown(for: codebase, in: session) == nil
                 && (logs.contains(where: \.isBeingWritten) || isStarting(for: codebase, in: session, now: Date()))
         }
-        guard let newest = shown(for: codebase, in: session)?.sentence else {
+        let newest = shown(for: codebase, in: session)?.sentence
+        // None counts as well: what comes later is not what the session was told about.
+        if let session { cache.store(newest ?? "", for: key("told", session)) }
+        guard let newest else {
             if logs.contains(where: \.isBeingWritten) { throw Suggester.Failure.alreadyAsked }
             if logs.contains(where: { $0.miss?.reason == .failed }) { throw Suggester.Failure.hasFailed }
             throw logs.isEmpty ? Suggester.Failure.notInACodebase : Suggester.Failure.noneYet
         }
-        if let session { cache.store(newest, for: key("told", session)) }
         return newest
     }
 

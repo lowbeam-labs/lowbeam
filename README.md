@@ -94,7 +94,7 @@ would help most with it. Two commands in Claude Code go on from there:
 |---|---|
 | `/build-next` | Claude makes sure that the idea is not there yet, and plans it: what your users get, the smallest version worth shipping, which files change, and how each change is tested. It builds nothing before you agree |
 | `/build-next only for saved places` | the same, with what you have to say about it |
-| `/build-next no` | the line looks for another idea, and this one does not come back. It also goes on to the next one when Claude has built it |
+| `/build-next no` | the line looks for another idea, and this one does not come back. Claude has it do the same once an idea is built |
 | `/ai-upgrade` | Claude checks the news and explains it: what gets better here, what it costs, what it can do on your Mac, and how to undo it. It sets nothing up before you agree |
 | `/ai-upgrade no` | the line looks for something else, and this one does not come back in any project |
 

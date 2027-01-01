@@ -156,6 +156,17 @@ struct UpgradeDeskTests {
         #expect(try log().current(at: time(0.7)) == nil)
     }
 
+    @Test("Whoever was told that there is none does not mean the one that is there by now")
+    func settlingNone() throws {
+        #expect(throws: UpgradeDesk.Failure.noneYet) { try desk.report(of: "a", in: path("code"), now: time(0)) }
+        try log().end(at: time(0), with: .number(1), seen: [])
+        #expect(throws: UpgradeDesk.Failure.isAnother) { try desk.settle("a", in: path("code"), now: time(0)) }
+        #expect(try look() == .find(.number(1)))
+        // Another session has not asked for any, so it means the one that it shows.
+        _ = try desk.settle("b", in: path("code"), now: time(0))
+        #expect(try log().current(at: time(0)) == nil)
+    }
+
     @Test("What was settled in one project is gone from every other one")
     func settledElsewhere() throws {
         for folder in ["code", "other"] { try log(folder).end(at: time(0), with: .number(1), seen: []) }

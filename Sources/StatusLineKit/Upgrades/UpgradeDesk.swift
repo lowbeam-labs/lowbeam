@@ -20,6 +20,10 @@ package struct UpgradeDesk {
             There is no AI upgrade yet. One is looked for once the line "AI upgrade" is shown in a session here.
             """
         case isSettled = "This one is settled already. The status line looks for the next one."
+        case isAnother = """
+            The status line has one by now, and that stays. If that is the one that the user means, ask for it first, \
+            without "settled".
+            """
 
         package var description: String { rawValue }
     }
@@ -28,7 +32,7 @@ package struct UpgradeDesk {
     private struct Report: Codable {
         /// The path of the log.
         var log: String
-        /// The ID of the entry in the lists.
+        /// The ID of the entry in the lists. Empty when there was none.
         var id: String
     }
 
@@ -113,10 +117,12 @@ package struct UpgradeDesk {
             } ?? false
         }
         let log = shown(in: session, directory, at: now())
-        guard let find = log.current(at: now()) else { throw reason(in: logs) }
+        let current = log.current(at: now())
+        // None counts as well: what comes later is not what the session was told about.
         if let session {
-            cache.store(Report(log: log.folder.path, id: find.item.id), for: key("explained", session))
+            cache.store(Report(log: log.folder.path, id: current?.item.id ?? ""), for: key("explained", session))
         }
+        guard let find = current else { throw reason(in: logs) }
         let day = find.item.date.map { ", " + $0.formatted(.iso8601.year().month().day()) } ?? ""
         let installs = find.item.installs.map { ", \(Reading.count($0)) installs" } ?? ""
         var lines = ["AI upgrade: \(find.text)"]
@@ -132,6 +138,9 @@ package struct UpgradeDesk {
     /// another one by then.
     package func settle(_ session: String, in directory: String, now: Date = Date()) throws -> String {
         let report: Report? = cache.value(for: key("explained", session))
+        if report?.id.isEmpty == true, shown(in: session, directory, at: now).current(at: now) != nil {
+            throw Failure.isAnother
+        }
         let log =
             report.map { UpgradeLog(folder: URL(filePath: $0.log, directoryHint: .isDirectory)) }
             ?? shown(in: session, directory, at: now)
