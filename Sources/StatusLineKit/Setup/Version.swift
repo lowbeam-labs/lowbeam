@@ -1,6 +1,6 @@
 /// Which version of this program this is. A release has the same number.
 package enum Version {
-    package static let current = "1.0.1"
+    package static let current = "1.1.0"
 
     /// Whether one such as 2.1.356 is this one or a later one.
     static func isAtLeast(_ oldest: String, _ version: String) -> Bool {
