@@ -187,7 +187,9 @@ struct UsageDeskTests {
             _ = look(minute, answeredAt: minute)
             #expect(asked.times == times)
             update(minute, "null")
-            #expect(percentage(look(minute + 9.9, answeredAt: minute + 9)) == 13)
+            // Only the first time can have been a mishap.
+            let next = minute == 10 ? 9.9 : 59.9
+            #expect(percentage(look(minute + next, answeredAt: minute + 9)) == 13)
             #expect(asked.times == times)
         }
     }

@@ -497,6 +497,22 @@ struct StatusLayoutTests {
             ])
     }
 
+    @Test(
+        "How old the limits are is worth a warning once it is more than usual for them",
+        arguments: [(1799.0, 1800.0, "🔄"), (1800, 1800, "🟡"), (4199, 4200, "🔄"), (4200, 4200, "🟡")])
+    func age(seconds: Double, staleAfter: Double, icon: String) throws {
+        let now = Scenario.now.timeIntervalSince1970
+        var limits = LimitReadings(known: [
+            .fiveHour: .open(.init(percentage: 5, resetsAt: now + 9000), nil),
+            .sevenDay: .open(.init(percentage: 5, resetsAt: now + 90_000), nil),
+        ])
+        (limits.lookedUpAt, limits.staleAfter) = (now - seconds, staleAfter)
+        let input = try #require(StatusInput(json: Data("{}".utf8)))
+        let layout = StatusLayout(
+            input: input, activity: Activity(), now: now, calendar: Scenario.calendar, limits: limits)
+        #expect(layout.lines(columns: 200).map(\.text).joined().contains("\(icon) limits updated "))
+    }
+
     @Test("An estimate says what it is based on, because the average and the last hour can be far apart")
     func basis() throws {
         let average = try Scenario.named("Over pace").output(columns: 360, colors: .none).shown
